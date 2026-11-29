@@ -22,13 +22,23 @@ springBoot {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-
     implementation 'org.postgresql:postgresql:42.7.14'
-
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+tasks.withType(JavaExec).configureEach {
+    jvmArgs += [
+            "-Dfile.encoding=UTF-8",
+            "-Dsun.stdout.encoding=UTF-8",
+            "-Dsun.stderr.encoding=UTF-8"
+    ]
+    standardInput = System.in
 }
