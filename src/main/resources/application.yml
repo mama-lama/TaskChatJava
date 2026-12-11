@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: TaskChatJava
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/task_chat}
+    username: ${DB_USER:chat_app}
+    password: ${DB_PASSWORD:chat_dev_123}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000
+
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+server:
+  port: 8080
