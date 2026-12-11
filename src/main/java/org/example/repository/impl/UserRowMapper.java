@@ -1,16 +1,13 @@
 package org.example.repository.impl;
 
-import org.example.model.User;
-import org.springframework.jdbc.core.RowMapper;
-
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-/**
- * Expects the standard user columns: id, username, email, display_name, created_at.
- */
+import org.example.model.User;
+import org.springframework.jdbc.core.RowMapper;
+
 final class UserRowMapper implements RowMapper<User> {
 
     static final UserRowMapper INSTANCE = new UserRowMapper();
