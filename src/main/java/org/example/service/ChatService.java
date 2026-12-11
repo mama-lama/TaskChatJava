@@ -1,7 +1,11 @@
 package org.example.service;
 
+import org.example.exception.ConflictException;
+import org.example.exception.ForbiddenException;
 import org.example.exception.NotFoundException;
 import org.example.model.Chat;
+import org.example.model.ChatRole;
+import org.example.model.ChatType;
 import org.example.model.GroupChat;
 import org.example.model.Message;
 import org.example.model.NamedChat;
@@ -9,146 +13,269 @@ import org.example.model.PrivateChat;
 import org.example.model.RoomChat;
 import org.example.model.User;
 import org.example.repository.ChatRepository;
+import org.example.repository.MessageRepository;
 import org.example.repository.UserRepository;
+import org.example.repository.view.ChatSummary;
+import org.example.repository.view.RoomSummary;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 
+@Service
 public class ChatService {
     private final ChatRepository chatRepository;
     private final UserRepository userRepository;
-    private final AtomicInteger idSequence;
+    private final MessageRepository messageRepository;
 
-    public ChatService(ChatRepository chatRepository, UserRepository userRepository) {
+    public ChatService(ChatRepository chatRepository,
+                       UserRepository userRepository,
+                       MessageRepository messageRepository) {
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
-        // После перезапуска не начинаем нумерацию чатов заново.
-        int nextId = chatRepository.findAll().stream().mapToInt(Chat::getId).max().orElse(0) + 1;
-        this.idSequence = new AtomicInteger(nextId);
+        this.messageRepository = messageRepository;
     }
 
-    public PrivateChat createPrivateChat(UUID firstUserId, UUID secondUserId) {
-        if (firstUserId.equals(secondUserId)) {
-            throw new IllegalArgumentException("Для приватного чата выберите двух разных пользователей");
+    @Transactional
+    public PrivateChat createPrivateChat(UUID creatorId, UUID otherUserId) {
+        if (creatorId.equals(otherUserId)) {
+            throw new IllegalArgumentException("Нельзя создать личный чат с самим собой");
+        }
+        User creator = getUser(creatorId);
+        User other = getUser(otherUserId);
+
+        Optional<Long> existingId = chatRepository.findPrivateChatId(creatorId, otherUserId);
+        if (existingId.isPresent()) {
+            return asPrivateChat(getChat(existingId.get()));
         }
 
-        User firstUser = getUser(firstUserId);
-        User secondUser = getUser(secondUserId);
-        PrivateChat chat = new PrivateChat(idSequence.getAndIncrement(), firstUser, secondUser);
-        return (PrivateChat) chatRepository.create(chat);
+        PrivateChat chat = new PrivateChat(0, creatorId, Instant.now());
+        chat.addMember(creator, ChatRole.OWNER);
+        chat.addMember(other, ChatRole.MEMBER);
+        return asPrivateChat(chatRepository.create(chat));
     }
 
-    public GroupChat createGroupChat(String name, int maxUsers, List<UUID> userIds) {
-        if (userIds == null) {
-            throw new IllegalArgumentException("Список пользователей не задан");
+    @Transactional
+    public GroupChat createGroupChat(UUID ownerId, String title, int maxUsers) {
+        User owner = getUser(ownerId);
+        GroupChat chat = new GroupChat(0, ownerId, Instant.now(), title, maxUsers);
+        chat.addMember(owner, ChatRole.OWNER);
+        Chat saved = chatRepository.create(chat);
+        if (!(saved instanceof GroupChat groupChat)) {
+            throw new IllegalStateException("Репозиторий вернул чат неверного типа");
         }
-
-        Set<UUID> uniqueIds = new HashSet<>(userIds);
-        if (uniqueIds.size() != userIds.size()) {
-            throw new IllegalArgumentException("Один пользователь не может быть добавлен в групповой чат несколько раз");
-        }
-
-        List<User> users = new ArrayList<>();
-        for (UUID userId : userIds) {
-            users.add(getUser(userId));
-        }
-
-        GroupChat chat = new GroupChat(idSequence.getAndIncrement(), name, maxUsers, users);
-        return (GroupChat) chatRepository.create(chat);
+        return groupChat;
     }
 
-    public RoomChat createRoom(String name) {
-        RoomChat room = new RoomChat(idSequence.getAndIncrement(), name);
-        return (RoomChat) chatRepository.create(room);
+    @Transactional
+    public RoomChat createRoom(UUID ownerId, String title, String description) {
+        User owner = getUser(ownerId);
+        RoomChat chat = new RoomChat(0, ownerId, Instant.now(), title, description);
+        chat.addMember(owner, ChatRole.OWNER);
+        Chat saved = chatRepository.create(chat);
+        if (!(saved instanceof RoomChat roomChat)) {
+            throw new IllegalStateException("Репозиторий вернул чат неверного типа");
+        }
+        return roomChat;
     }
 
-    public Chat getChat(int chatId) {
+    public Chat getChat(long chatId) {
         return chatRepository.findById(chatId)
                 .orElseThrow(() -> new NotFoundException("Чат не найден"));
     }
 
-    public List<Chat> getAllChats() {
-        return chatRepository.findAll();
+    public List<ChatSummary> listForUser(UUID userId) {
+        getUser(userId);
+        return chatRepository.listForUser(userId);
     }
 
-    public void renameChat(int chatId, String newName) {
+    public RoomPage listRooms(UUID userId, String search, int page, int size) {
+        getUser(userId);
+        int safeSize = Math.max(1, Math.min(size, 50));
+        int safePage = Math.max(page, 0);
+        List<RoomSummary> rooms = chatRepository.listRooms(userId, search, safePage * safeSize, safeSize);
+        long total = chatRepository.countRooms(search);
+        return new RoomPage(rooms, total, safePage, safeSize);
+    }
+
+    @Transactional
+    public Chat renameChat(long chatId, UUID actorId, String title) {
         Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
         if (!(chat instanceof NamedChat namedChat)) {
-            throw new IllegalArgumentException("Приватный чат не имеет отдельного имени и не переименовывается");
+            throw new IllegalArgumentException("Личный чат нельзя переименовать");
         }
-
-        namedChat.setName(newName);
-        chatRepository.update(chat);
+        namedChat.setTitle(title);
+        chatRepository.updateTitle(chatId, namedChat.getTitle());
+        return chat;
     }
 
-    public void deleteChat(int chatId) {
-        if (!chatRepository.deleteById(chatId)) {
-            throw new NotFoundException("Чат не найден");
-        }
-    }
-
-    public void addUserToChat(int chatId, UUID userId) {
+    @Transactional
+    public RoomChat updateRoomDescription(long chatId, UUID actorId, String description) {
         Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
+        if (!(chat instanceof RoomChat roomChat)) {
+            throw new IllegalArgumentException("Описание можно менять только у комнаты");
+        }
+        roomChat.setDescription(description);
+        chatRepository.updateDescription(chatId, roomChat.getDescription());
+        return roomChat;
+    }
+
+    @Transactional
+    public void deleteChat(long chatId, UUID actorId) {
+        Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
+        chatRepository.delete(chatId);
+    }
+
+    @Transactional
+    public Chat addUserToChat(long chatId, UUID actorId, UUID userId) {
+        Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("В личный чат нельзя добавить третьего участника");
+        }
         User user = getUser(userId);
-        chat.addUser(user);
-        chatRepository.update(chat);
-    }
-
-    public void removeUserFromChat(int chatId, UUID userId) {
-        Chat chat = getChat(chatId);
-        chat.removeUser(userId);
-        chatRepository.update(chat);
-    }
-
-    public Message sendMessage(int chatId, UUID senderId, String text) {
-        Chat chat = getChat(chatId);
-
-        if (!chat.containsUser(senderId)) {
-            throw new IllegalArgumentException("Пользователь не состоит в этом чате");
+        chat.addMember(user, ChatRole.MEMBER);
+        try {
+            chatRepository.addMember(chatId, userId, ChatRole.MEMBER);
+        } catch (DuplicateKeyException e) {
+            throw new ConflictException("Пользователь уже состоит в чате");
         }
-        if (chat.isBanned(senderId)) {
-            throw new IllegalStateException("Пользователю запрещено отправлять сообщения в этом чате");
-        }
-
-        User sender = getUser(senderId);
-        Message message = new Message(UUID.randomUUID(), sender, text, LocalDateTime.now());
-        chat.addMessage(message);
-        chatRepository.update(chat);
-        return message;
+        return chat;
     }
 
-    public List<Message> getMessages(int chatId) {
-        return getChat(chatId).getMessages();
-    }
-
-    public void banUser(int chatId, UUID userId) {
+    @Transactional
+    public Chat removeUserFromChat(long chatId, UUID actorId, UUID userId) {
         Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("Из личного чата нельзя удалить участника");
+        }
+        if (!chat.containsUser(userId)) {
+            throw new NotFoundException("Пользователь не состоит в чате");
+        }
+        chat.removeMember(userId);
+        chatRepository.removeMember(chatId, userId);
+        return chat;
+    }
+
+    @Transactional
+    public void leaveChat(long chatId, UUID userId) {
+        Chat chat = getChat(chatId);
+        requireMember(chat, userId);
+        if (chat.isOwner(userId)) {
+            throw new ForbiddenException("Владелец не может покинуть чат; чат можно только удалить");
+        }
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("Из личного чата нельзя выйти");
+        }
+        chat.removeMember(userId);
+        chatRepository.removeMember(chatId, userId);
+    }
+
+    @Transactional
+    public Chat joinRoom(long chatId, UUID userId) {
+        Chat chat = getChat(chatId);
+        if (chat.getType() != ChatType.ROOM) {
+            throw new IllegalArgumentException("Вступить можно только в комнату");
+        }
+        if (chat.containsUser(userId)) {
+            return chat;
+        }
+        User user = getUser(userId);
+        chat.addMember(user, ChatRole.MEMBER);
+        chatRepository.addMember(chatId, userId, ChatRole.MEMBER);
+        return chat;
+    }
+
+    @Transactional
+    public void banUser(long chatId, UUID actorId, UUID userId) {
+        Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("Бан доступен только в группах и комнатах");
+        }
         getUser(userId);
         chat.banUser(userId);
-        chatRepository.update(chat);
+        chatRepository.ban(chatId, userId);
     }
 
-    public void unbanUser(int chatId, UUID userId) {
+    @Transactional
+    public void unbanUser(long chatId, UUID actorId, UUID userId) {
         Chat chat = getChat(chatId);
-        getUser(userId);
+        requireOwner(chat, actorId);
+        if (!chat.isBanned(userId)) {
+            throw new ConflictException("Пользователь не забанен в этом чате");
+        }
         chat.unbanUser(userId);
-        chatRepository.update(chat);
+        chatRepository.unban(chatId, userId);
     }
 
-    public List<User> getBannedUsers(int chatId) {
+    public Message sendMessage(long chatId, UUID senderId, String text) {
         Chat chat = getChat(chatId);
-        return chat.getUsers().stream()
-                .filter(user -> chat.isBanned(user.getId()))
-                .toList();
+        requireMember(chat, senderId);
+        if (chat.isBanned(senderId)) {
+            throw new ForbiddenException("Пользователь забанен и не может отправлять сообщения");
+        }
+        User sender = getUser(senderId);
+        return messageRepository.create(chatId, sender, text);
+    }
+
+    public MessagePage getMessages(long chatId, UUID userId, Long beforeId, Long afterId, int limit) {
+        Chat chat = getChat(chatId);
+        requireMember(chat, userId);
+        if (beforeId != null && afterId != null) {
+            throw new IllegalArgumentException("Нельзя одновременно указать before и after");
+        }
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        List<Message> newestFirst = messageRepository.page(chatId, beforeId, afterId, safeLimit + 1);
+        boolean hasMore = newestFirst.size() > safeLimit;
+        List<Message> page = hasMore ? newestFirst.subList(0, safeLimit) : newestFirst;
+        List<Message> ascending = new ArrayList<>(page);
+        Collections.reverse(ascending);
+        return new MessagePage(List.copyOf(ascending), hasMore);
+    }
+
+    public void markRead(long chatId, UUID userId, long messageId) {
+        Chat chat = getChat(chatId);
+        requireMember(chat, userId);
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new NotFoundException("Сообщение не найдено"));
+        if (message.getChatId() != chatId) {
+            throw new NotFoundException("Сообщение не найдено");
+        }
+        chatRepository.setLastRead(chatId, userId, messageId);
+    }
+
+    private PrivateChat asPrivateChat(Chat chat) {
+        if (!(chat instanceof PrivateChat privateChat)) {
+            throw new IllegalStateException("Репозиторий вернул чат неверного типа");
+        }
+        return privateChat;
     }
 
     private User getUser(UUID userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
+    }
+
+    private void requireMember(Chat chat, UUID userId) {
+        if (!chat.containsUser(userId)) {
+            throw new ForbiddenException("Вы не участник этого чата");
+        }
+    }
+
+    private void requireOwner(Chat chat, UUID userId) {
+        if (!chat.isOwner(userId)) {
+            throw new ForbiddenException("Действие доступно только владельцу чата");
+        }
     }
 }

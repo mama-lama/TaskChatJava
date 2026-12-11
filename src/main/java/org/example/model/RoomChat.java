@@ -1,11 +1,53 @@
 package org.example.model;
 
-public class RoomChat extends Chat implements NamedChat {
-    private String name;
+import java.time.Instant;
+import java.util.UUID;
 
-    public RoomChat(int id, String name) {
-        super(id);
-        setName(name);
+public class RoomChat extends Chat implements NamedChat {
+    private String title;
+    private String description;
+
+    public RoomChat(long id, UUID ownerId, Instant createdAt, String title, String description) {
+        super(id, ownerId, createdAt);
+        setTitle(title);
+        setDescription(description);
+    }
+
+    @Override
+    public ChatType getType() {
+        return ChatType.ROOM;
+    }
+
+    @Override
+    public String getTitle() {
+        return title;
+    }
+
+    @Override
+    public void setTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Название комнаты не может быть пустым");
+        }
+        if (title.trim().length() > 100) {
+            throw new IllegalArgumentException("Название комнаты не может быть длиннее 100 символов");
+        }
+        this.title = title.trim();
+    }
+
+    @Override
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        if (description == null || description.isBlank()) {
+            this.description = null;
+            return;
+        }
+        if (description.trim().length() > 500) {
+            throw new IllegalArgumentException("Описание комнаты не может быть длиннее 500 символов");
+        }
+        this.description = description.trim();
     }
 
     @Override
@@ -16,23 +58,5 @@ public class RoomChat extends Chat implements NamedChat {
     @Override
     public int getMaxUsers() {
         return Integer.MAX_VALUE;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Имя чат-комнаты не может быть пустым");
-        }
-        this.name = name.trim();
-    }
-
-    @Override
-    public String getType() {
-        return "Чат-комната";
     }
 }

@@ -1,225 +1,435 @@
 package org.example.repository.impl;
 
-import org.example.database.Database;
-import org.example.model.*;
+import org.example.model.Chat;
+import org.example.model.ChatMember;
+import org.example.model.ChatRole;
+import org.example.model.ChatType;
+import org.example.model.GroupChat;
+import org.example.model.PrivateChat;
+import org.example.model.RoomChat;
 import org.example.repository.ChatRepository;
+import org.example.repository.view.ChatSummary;
+import org.example.repository.view.MessagePreview;
+import org.example.repository.view.RoomSummary;
+import org.example.repository.view.UserPreview;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.util.ArrayList;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public class JdbcChatRepository implements ChatRepository {
 
+    private static final String INSERT_CHAT = """
+            INSERT INTO chats (type, title, description, owner_id, max_users, private_key)
+            VALUES (:type, CAST(:title AS VARCHAR), CAST(:description AS VARCHAR),
+                    :ownerId, CAST(:maxUsers AS INTEGER), CAST(:privateKey AS VARCHAR))
+            RETURNING id, created_at
+            """;
+
+    private static final String INSERT_PRIVATE_CHAT = """
+            INSERT INTO chats (type, title, description, owner_id, max_users, private_key)
+            VALUES (:type, CAST(:title AS VARCHAR), CAST(:description AS VARCHAR),
+                    :ownerId, CAST(:maxUsers AS INTEGER), CAST(:privateKey AS VARCHAR))
+            ON CONFLICT (private_key) DO NOTHING
+            RETURNING id, created_at
+            """;
+
+    private static final RowMapper<ChatRow> CHAT_ROW_MAPPER = (rs, rowNum) -> new ChatRow(
+            rs.getLong("id"),
+            ChatType.valueOf(rs.getString("type")),
+            rs.getString("title"),
+            rs.getString("description"),
+            rs.getObject("owner_id", UUID.class),
+            rs.getObject("max_users", Integer.class),
+            rs.getObject("created_at", OffsetDateTime.class).toInstant()
+    );
+
+    private static final RowMapper<Identity> IDENTITY_MAPPER = (rs, rowNum) -> new Identity(
+            rs.getLong("id"),
+            rs.getObject("created_at", OffsetDateTime.class).toInstant()
+    );
+
+    private static final RowMapper<ChatSummary> CHAT_SUMMARY_MAPPER = (rs, rowNum) -> {
+        ChatType type = ChatType.valueOf(rs.getString("type"));
+        Long lastMessageId = rs.getObject("last_id", Long.class);
+        MessagePreview lastMessage = null;
+        if (lastMessageId != null) {
+            lastMessage = new MessagePreview(
+                    lastMessageId,
+                    preview(rs, "last_sender_"),
+                    rs.getString("last_text"),
+                    rs.getObject("last_at", OffsetDateTime.class).toInstant()
+            );
+        }
+        return new ChatSummary(
+                rs.getLong("id"),
+                type,
+                rs.getString("title"),
+                rs.getObject("owner_id", UUID.class),
+                rs.getObject("created_at", OffsetDateTime.class).toInstant(),
+                rs.getInt("member_count"),
+                rs.getInt("unread_count"),
+                lastMessage,
+                type == ChatType.PRIVATE ? preview(rs, "peer_") : null
+        );
+    };
+
+    private static final RowMapper<RoomSummary> ROOM_SUMMARY_MAPPER = (rs, rowNum) -> new RoomSummary(
+            rs.getLong("id"),
+            rs.getString("title"),
+            rs.getString("description"),
+            rs.getObject("owner_id", UUID.class),
+            rs.getObject("created_at", OffsetDateTime.class).toInstant(),
+            rs.getInt("member_count"),
+            rs.getBoolean("is_member")
+    );
+
+    private final JdbcClient jdbc;
+
+    public JdbcChatRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
     @Override
+    @Transactional
     public Chat create(Chat chat) {
-        try (Connection connection = Database.getConnection()) {
-            connection.setAutoCommit(false);
-            try {
-                String sql = "INSERT INTO chats (chat_type, name, max_users, id) VALUES (?, ?, ?, ?)";
-                try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                    fillChatStatement(statement, chat);
-                    statement.executeUpdate();
-                }
-                saveContents(connection, chat);
-                connection.commit();
-                return chat;
-            } catch (SQLException e) {
-                connection.rollback();
-                throw e;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Не удалось создать чат", e);
-        }
-    }
+        boolean privateChat = chat.getType() == ChatType.PRIVATE;
+        Integer maxUsers = chat.getType() == ChatType.GROUP ? chat.getMaxUsers() : null;
+        String title = privateChat ? null : chat.getTitle();
+        String description = privateChat ? null : chat.getDescription();
+        String privateKey = chat instanceof PrivateChat privateChatEntity
+                ? privateChatEntity.privateKey()
+                : null;
 
-    @Override
-    public Optional<Chat> findById(Integer id) {
-        try (Connection connection = Database.getConnection()) {
-            return Optional.ofNullable(loadChat(connection, id));
-        } catch (SQLException e) {
-            throw new RuntimeException("Не удалось найти чат", e);
-        }
-    }
+        Optional<Identity> inserted = jdbc.sql(privateChat ? INSERT_PRIVATE_CHAT : INSERT_CHAT)
+                .param("type", chat.getType().name())
+                .param("title", title)
+                .param("description", description)
+                .param("ownerId", chat.getOwnerId())
+                .param("maxUsers", maxUsers)
+                .param("privateKey", privateKey)
+                .query(IDENTITY_MAPPER)
+                .optional();
 
-    @Override
-    public List<Chat> findAll() {
-        try (Connection connection = Database.getConnection()) {
-            List<Integer> ids = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement("SELECT id FROM chats ORDER BY id");
-                 ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    ids.add(result.getInt("id"));
-                }
-            }
-            List<Chat> chats = new ArrayList<>();
-            for (Integer id : ids) {
-                chats.add(loadChat(connection, id));
-            }
-            return chats;
-        } catch (SQLException e) {
-            throw new RuntimeException("Не удалось получить чаты", e);
-        }
-    }
-
-    @Override
-    public Chat update(Chat chat) {
-        try (Connection connection = Database.getConnection()) {
-            connection.setAutoCommit(false);
-            try {
-                String sql = "UPDATE chats SET chat_type = ?, name = ?, max_users = ? WHERE id = ?";
-                try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                    fillChatStatement(statement, chat);
-                    if (statement.executeUpdate() == 0) {
-                        throw new IllegalArgumentException("Чат не найден");
-                    }
-                }
-
-                clearContents(connection, chat.getId());
-                saveContents(connection, chat);
-                connection.commit();
-                return chat;
-            } catch (SQLException | RuntimeException e) {
-                connection.rollback();
-                throw e;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Не удалось обновить чат", e);
-        }
-    }
-
-    @Override
-    public boolean deleteById(Integer id) {
-        try (Connection connection = Database.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM chats WHERE id = ?")) {
-            statement.setInt(1, id);
-            return statement.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw new RuntimeException("Не удалось удалить чат", e);
-        }
-    }
-
-    private void fillChatStatement(PreparedStatement statement, Chat chat) throws SQLException {
-        String type = chat instanceof PrivateChat ? "private" : chat instanceof GroupChat ? "group" : "room";
-        statement.setString(1, type);
-        statement.setString(2, chat instanceof PrivateChat ? null : chat.getName());
-        if (chat instanceof GroupChat) {
-            statement.setInt(3, chat.getMaxUsers());
-        } else {
-            statement.setNull(3, java.sql.Types.INTEGER);
-        }
-        statement.setInt(4, chat.getId());
-    }
-
-    private void clearContents(Connection connection, int chatId) throws SQLException {
-        for (String table : List.of("chat_bans", "messages", "chat_users")) {
-            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + table + " WHERE chat_id = ?")) {
-                statement.setInt(1, chatId);
-                statement.executeUpdate();
-            }
-        }
-    }
-
-    private void saveContents(Connection connection, Chat chat) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement("INSERT INTO chat_users (chat_id, user_id, sort_order) VALUES (?, ?, ?)")) {
-            int position = 0;
-            for (User user : chat.getUsers()) {
-                statement.setInt(1, chat.getId());
-                statement.setObject(2, user.getId());
-                statement.setInt(3, position++);
-                statement.executeUpdate();
-            }
-        }
-        try (PreparedStatement statement = connection.prepareStatement("INSERT INTO messages (id, chat_id, sender_id, text, sent_at, sort_order) VALUES (?, ?, ?, ?, ?, ?)")) {
-            int position = 0;
-            for (Message message : chat.getMessages()) {
-                statement.setObject(1, message.getId());
-                statement.setInt(2, chat.getId());
-                statement.setObject(3, message.getSender().getId());
-                statement.setString(4, message.getText());
-                statement.setTimestamp(5, Timestamp.valueOf(message.getDateTime()));
-                statement.setInt(6, position++);
-                statement.executeUpdate();
-            }
-        }
-        try (PreparedStatement statement = connection.prepareStatement("INSERT INTO chat_bans (chat_id, user_id) VALUES (?, ?)")) {
-            for (UUID userId : chat.getBannedUserIds()) {
-                statement.setInt(1, chat.getId());
-                statement.setObject(2, userId);
-                statement.executeUpdate();
-            }
-        }
-    }
-
-    private Chat loadChat(Connection connection, int id) throws SQLException {
-        String type;
-        String name;
-        int maxUsers;
-        try (PreparedStatement statement = connection.prepareStatement("SELECT chat_type, name, max_users FROM chats WHERE id = ?")) {
-            statement.setInt(1, id);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    return null;
-                }
-                type = result.getString("chat_type");
-                name = result.getString("name");
-                maxUsers = result.getInt("max_users");
-            }
+        if (inserted.isEmpty()) {
+            // Another request created the same private chat a moment earlier.
+            long existingId = jdbc.sql("SELECT id FROM chats WHERE private_key = :privateKey")
+                    .param("privateKey", privateKey)
+                    .query((rs, rowNum) -> rs.getLong("id"))
+                    .single();
+            return findById(existingId).orElseThrow(
+                    () -> new IllegalStateException("Не удалось загрузить существующий личный чат"));
         }
 
-        List<User> users = new ArrayList<>();
-        try (PreparedStatement statement = connection.prepareStatement("""
-                SELECT u.id, u.name FROM chat_users cu
-                JOIN users u ON u.id = cu.user_id
-                WHERE cu.chat_id = ? ORDER BY cu.sort_order
-                """)) {
-            statement.setInt(1, id);
-            try (ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    users.add(new User((UUID) result.getObject("id"), result.getString("name")));
-                }
-            }
+        chat.assignIdentity(inserted.get().id(), inserted.get().createdAt());
+        for (ChatMember member : chat.getMembers()) {
+            insertMember(chat.getId(), member.user().getId(), member.role(), member.joinedAt());
         }
-
-        Chat chat;
-        switch (type) {
-            case "private" -> chat = new PrivateChat(id, users.get(0), users.get(1));
-            case "group" -> chat = new GroupChat(id, name, maxUsers, users);
-            case "room" -> {
-                chat = new RoomChat(id, name);
-                users.forEach(chat::addUser);
-            }
-            default -> throw new IllegalStateException("Неизвестный тип чата: " + type);
-        }
-
-        try (PreparedStatement statement = connection.prepareStatement("SELECT user_id FROM chat_bans WHERE chat_id = ?")) {
-            statement.setInt(1, id);
-            try (ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    chat.banUser((UUID) result.getObject("user_id"));
-                }
-            }
-        }
-        try (PreparedStatement statement = connection.prepareStatement("""
-                SELECT m.id, m.text, m.sent_at, u.id AS sender_id, u.name AS sender_name
-                FROM messages m JOIN users u ON u.id = m.sender_id
-                WHERE m.chat_id = ? ORDER BY m.sort_order
-                """)) {
-            statement.setInt(1, id);
-            try (ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    User sender = new User((UUID) result.getObject("sender_id"), result.getString("sender_name"));
-                    Message message = new Message((UUID) result.getObject("id"), sender,
-                            result.getString("text"), result.getTimestamp("sent_at").toLocalDateTime());
-                    chat.addMessage(message);
-                }
-            }
+        for (UUID bannedUserId : chat.getBannedUserIds()) {
+            ban(chat.getId(), bannedUserId);
         }
         return chat;
+    }
+
+    @Override
+    public Optional<Chat> findById(long chatId) {
+        Optional<ChatRow> row = jdbc.sql("""
+                        SELECT id, type, title, description, owner_id, max_users, created_at
+                        FROM chats
+                        WHERE id = :id
+                        """)
+                .param("id", chatId)
+                .query(CHAT_ROW_MAPPER)
+                .optional();
+        if (row.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Chat chat = instantiate(row.get());
+        for (ChatMember member : findMembers(chatId)) {
+            chat.addMember(member.user(), member.role(), member.joinedAt());
+        }
+        for (UUID bannedUserId : findBannedUserIds(chatId)) {
+            if (chat.containsUser(bannedUserId) && !chat.isOwner(bannedUserId)) {
+                chat.banUser(bannedUserId);
+            }
+        }
+        return Optional.of(chat);
+    }
+
+    @Override
+    public Optional<Long> findPrivateChatId(UUID firstUserId, UUID secondUserId) {
+        String privateKey = PrivateChat.keyFor(firstUserId, secondUserId);
+        return jdbc.sql("SELECT id FROM chats WHERE private_key = :privateKey")
+                .param("privateKey", privateKey)
+                .query((rs, rowNum) -> rs.getLong("id"))
+                .optional();
+    }
+
+    @Override
+    public List<ChatSummary> listForUser(UUID userId) {
+        return jdbc.sql("""
+                        SELECT c.id, c.type, c.title, c.owner_id, c.created_at,
+                               (SELECT count(*) FROM chat_members x WHERE x.chat_id = c.id) AS member_count,
+                               cm.last_read_message_id,
+                               lm.id AS last_id,
+                               lm.text AS last_text,
+                               lm.created_at AS last_at,
+                               lu.id AS last_sender_id,
+                               lu.username AS last_sender_username,
+                               lu.display_name AS last_sender_display_name,
+                               peer.id AS peer_id,
+                               peer.username AS peer_username,
+                               peer.display_name AS peer_display_name,
+                               (SELECT count(*)
+                                  FROM messages m
+                                 WHERE m.chat_id = c.id
+                                   AND m.deleted_at IS NULL
+                                   AND m.id > COALESCE(cm.last_read_message_id, 0)
+                                   AND m.sender_id <> :userId) AS unread_count
+                        FROM chats c
+                        JOIN chat_members cm ON cm.chat_id = c.id AND cm.user_id = :userId
+                        LEFT JOIN LATERAL (
+                            SELECT m.id, m.text, m.created_at, m.sender_id
+                            FROM messages m
+                            WHERE m.chat_id = c.id AND m.deleted_at IS NULL
+                            ORDER BY m.id DESC
+                            LIMIT 1
+                        ) lm ON true
+                        LEFT JOIN users lu ON lu.id = lm.sender_id
+                        LEFT JOIN LATERAL (
+                            SELECT u.id, u.username, u.display_name
+                            FROM chat_members cm2
+                            JOIN users u ON u.id = cm2.user_id
+                            WHERE cm2.chat_id = c.id AND cm2.user_id <> :userId
+                            ORDER BY cm2.joined_at
+                            LIMIT 1
+                        ) peer ON true
+                        WHERE c.type IN ('PRIVATE', 'GROUP')
+                        ORDER BY COALESCE(lm.created_at, c.created_at) DESC
+                        """)
+                .param("userId", userId)
+                .query(CHAT_SUMMARY_MAPPER)
+                .list();
+    }
+
+    @Override
+    public List<RoomSummary> listRooms(UUID userId, String search, int offset, int limit) {
+        String normalizedSearch = search == null ? "" : search.trim();
+        return jdbc.sql("""
+                        SELECT c.id, c.title, c.description, c.owner_id, c.created_at,
+                               (SELECT count(*) FROM chat_members x WHERE x.chat_id = c.id) AS member_count,
+                               (cm.user_id IS NOT NULL) AS is_member
+                        FROM chats c
+                        LEFT JOIN chat_members cm ON cm.chat_id = c.id AND cm.user_id = :userId
+                        WHERE c.type = 'ROOM'
+                          AND (:search = ''
+                               OR c.title ILIKE '%' || :search || '%'
+                               OR c.description ILIKE '%' || :search || '%')
+                        ORDER BY c.created_at DESC
+                        LIMIT :limit OFFSET :offset
+                        """)
+                .param("userId", userId)
+                .param("search", normalizedSearch)
+                .param("limit", limit)
+                .param("offset", offset)
+                .query(ROOM_SUMMARY_MAPPER)
+                .list();
+    }
+
+    @Override
+    public long countRooms(String search) {
+        String normalizedSearch = search == null ? "" : search.trim();
+        return jdbc.sql("""
+                        SELECT count(*)
+                        FROM chats c
+                        WHERE c.type = 'ROOM'
+                          AND (:search = ''
+                               OR c.title ILIKE '%' || :search || '%'
+                               OR c.description ILIKE '%' || :search || '%')
+                        """)
+                .param("search", normalizedSearch)
+                .query(Long.class)
+                .single();
+    }
+
+    @Override
+    public void updateTitle(long chatId, String title) {
+        jdbc.sql("UPDATE chats SET title = :title WHERE id = :id")
+                .param("title", title)
+                .param("id", chatId)
+                .update();
+    }
+
+    @Override
+    public void updateDescription(long chatId, String description) {
+        jdbc.sql("UPDATE chats SET description = :description WHERE id = :id")
+                .param("description", description)
+                .param("id", chatId)
+                .update();
+    }
+
+    @Override
+    public void delete(long chatId) {
+        jdbc.sql("DELETE FROM chats WHERE id = :id")
+                .param("id", chatId)
+                .update();
+    }
+
+    @Override
+    public List<ChatMember> findMembers(long chatId) {
+        return jdbc.sql("""
+                        SELECT u.id, u.username, u.email, u.display_name, u.created_at,
+                               cm.role, cm.joined_at
+                        FROM chat_members cm
+                        JOIN users u ON u.id = cm.user_id
+                        WHERE cm.chat_id = :chatId
+                        ORDER BY cm.joined_at, u.username
+                        """)
+                .param("chatId", chatId)
+                .query((rs, rowNum) -> new ChatMember(
+                        UserRowMapper.INSTANCE.mapRow(rs, rowNum),
+                        ChatRole.valueOf(rs.getString("role")),
+                        rs.getObject("joined_at", OffsetDateTime.class).toInstant()
+                ))
+                .list();
+    }
+
+    @Override
+    public boolean isMember(long chatId, UUID userId) {
+        return jdbc.sql("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM chat_members WHERE chat_id = :chatId AND user_id = :userId
+                        )
+                        """)
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    @Override
+    public void addMember(long chatId, UUID userId, ChatRole role) {
+        jdbc.sql("""
+                        INSERT INTO chat_members (chat_id, user_id, role, joined_at)
+                        VALUES (:chatId, :userId, :role, now())
+                        """)
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .param("role", role.name())
+                .update();
+    }
+
+    @Override
+    @Transactional
+    public void removeMember(long chatId, UUID userId) {
+        jdbc.sql("DELETE FROM chat_bans WHERE chat_id = :chatId AND user_id = :userId")
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .update();
+        jdbc.sql("DELETE FROM chat_members WHERE chat_id = :chatId AND user_id = :userId")
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .update();
+    }
+
+    @Override
+    public void setLastRead(long chatId, UUID userId, long messageId) {
+        jdbc.sql("""
+                        UPDATE chat_members
+                           SET last_read_message_id = :messageId
+                         WHERE chat_id = :chatId AND user_id = :userId
+                        """)
+                .param("messageId", messageId)
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .update();
+    }
+
+    @Override
+    public void ban(long chatId, UUID userId) {
+        jdbc.sql("""
+                        INSERT INTO chat_bans (chat_id, user_id)
+                        VALUES (:chatId, :userId)
+                        ON CONFLICT DO NOTHING
+                        """)
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .update();
+    }
+
+    @Override
+    public void unban(long chatId, UUID userId) {
+        jdbc.sql("DELETE FROM chat_bans WHERE chat_id = :chatId AND user_id = :userId")
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .update();
+    }
+
+    private void insertMember(long chatId, UUID userId, ChatRole role, Instant joinedAt) {
+        jdbc.sql("""
+                        INSERT INTO chat_members (chat_id, user_id, role, joined_at)
+                        VALUES (:chatId, :userId, :role, :joinedAt)
+                        """)
+                .param("chatId", chatId)
+                .param("userId", userId)
+                .param("role", role.name())
+                .param("joinedAt", OffsetDateTime.ofInstant(joinedAt, java.time.ZoneOffset.UTC))
+                .update();
+    }
+
+    private List<UUID> findBannedUserIds(long chatId) {
+        return jdbc.sql("SELECT user_id FROM chat_bans WHERE chat_id = :chatId")
+                .param("chatId", chatId)
+                .query((rs, rowNum) -> rs.getObject("user_id", UUID.class))
+                .list();
+    }
+
+    private Chat instantiate(ChatRow row) {
+        return switch (row.type()) {
+            case PRIVATE -> new PrivateChat(row.id(), row.ownerId(), row.createdAt());
+            case GROUP -> new GroupChat(
+                    row.id(), row.ownerId(), row.createdAt(), row.title(),
+                    row.maxUsers() == null ? 1 : row.maxUsers()
+            );
+            case ROOM -> new RoomChat(
+                    row.id(), row.ownerId(), row.createdAt(), row.title(), row.description()
+            );
+        };
+    }
+
+    private static UserPreview preview(ResultSet rs, String prefix) throws SQLException {
+        UUID id = rs.getObject(prefix + "id", UUID.class);
+        if (id == null) {
+            return null;
+        }
+        return new UserPreview(
+                id,
+                rs.getString(prefix + "username"),
+                rs.getString(prefix + "display_name")
+        );
+    }
+
+    private record ChatRow(
+            long id,
+            ChatType type,
+            String title,
+            String description,
+            UUID ownerId,
+            Integer maxUsers,
+            Instant createdAt
+    ) {
+    }
+
+    private record Identity(long id, Instant createdAt) {
     }
 }

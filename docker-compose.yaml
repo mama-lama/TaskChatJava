@@ -9,6 +9,11 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - chat_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat_app -d task_chat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   chat_postgres_data:

@@ -1,5 +1,8 @@
 package org.example.model;
 
 public interface NamedChat {
-    void setName(String name);
+
+    String getTitle();
+
+    void setTitle(String title);
 }
