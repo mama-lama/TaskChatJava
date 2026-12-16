@@ -4,6 +4,7 @@ import org.example.exception.ConflictException;
 import org.example.exception.ForbiddenException;
 import org.example.exception.NotFoundException;
 import org.example.model.Chat;
+import org.example.model.ChatMember;
 import org.example.model.ChatRole;
 import org.example.model.ChatType;
 import org.example.model.GroupChat;
@@ -90,6 +91,20 @@ public class ChatService {
                 .orElseThrow(() -> new NotFoundException("Чат не найден"));
     }
 
+    public Chat getChatForUser(long chatId, UUID userId) {
+        Chat chat = getChat(chatId);
+        requireMember(chat, userId);
+        return chat;
+    }
+
+    public List<ChatMember> getMembers(long chatId, UUID userId) {
+        return List.copyOf(getChatForUser(chatId, userId).getMembers());
+    }
+
+    public boolean isMember(long chatId, UUID userId) {
+        return chatRepository.isMember(chatId, userId);
+    }
+
     public List<ChatSummary> listForUser(UUID userId) {
         getUser(userId);
         return chatRepository.listForUser(userId);
@@ -126,6 +141,33 @@ public class ChatService {
         roomChat.setDescription(description);
         chatRepository.updateDescription(chatId, roomChat.getDescription());
         return roomChat;
+    }
+
+    @Transactional
+    public Chat updateChat(long chatId, UUID actorId, String title, String description) {
+        Chat chat = getChat(chatId);
+        requireOwner(chat, actorId);
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("Личный чат нельзя изменить");
+        }
+        if (title == null && description == null) {
+            throw new IllegalArgumentException("Нечего обновлять: укажите title и/или description");
+        }
+        if (title != null) {
+            if (!(chat instanceof NamedChat namedChat)) {
+                throw new IllegalArgumentException("Этот чат нельзя переименовать");
+            }
+            namedChat.setTitle(title);
+            chatRepository.updateTitle(chatId, namedChat.getTitle());
+        }
+        if (description != null) {
+            if (!(chat instanceof RoomChat roomChat)) {
+                throw new IllegalArgumentException("Описание можно менять только у комнаты");
+            }
+            roomChat.setDescription(description);
+            chatRepository.updateDescription(chatId, roomChat.getDescription());
+        }
+        return chat;
     }
 
     @Transactional
@@ -219,6 +261,7 @@ public class ChatService {
         chatRepository.unban(chatId, userId);
     }
 
+    @Transactional
     public Message sendMessage(long chatId, UUID senderId, String text) {
         Chat chat = getChat(chatId);
         requireMember(chat, senderId);

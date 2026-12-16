@@ -272,7 +272,7 @@ public class JdbcChatRepository implements ChatRepository {
 
     @Override
     public void updateDescription(long chatId, String description) {
-        jdbc.sql("UPDATE chats SET description = :description WHERE id = :id")
+        jdbc.sql("UPDATE chats SET description = CAST(:description AS VARCHAR) WHERE id = :id")
                 .param("description", description)
                 .param("id", chatId)
                 .update();
