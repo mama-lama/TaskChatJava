@@ -10,6 +10,7 @@ import org.example.security.ChatUserPrincipal;
 import org.example.service.ChatService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,9 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MessageController {
 
     private final ChatService chatService;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public MessageController(ChatService chatService) {
+    public MessageController(ChatService chatService, SimpMessagingTemplate messagingTemplate) {
         this.chatService = chatService;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @GetMapping("/messages")
@@ -46,8 +49,9 @@ public class MessageController {
                                                 @PathVariable long chatId,
                                                 @Valid @RequestBody SendMessageRequest request) {
         Message message = chatService.sendMessage(chatId, principal.getId(), request.text());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(MessageResponse.from(message));
+        MessageResponse response = MessageResponse.from(message);
+        messagingTemplate.convertAndSend("/topic/chats/" + chatId, response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/read")
