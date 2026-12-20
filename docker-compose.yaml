@@ -1,31 +1,47 @@
 services:
   db:
     image: postgres:18
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: task_chat
-      POSTGRES_USER: chat_app
-      POSTGRES_PASSWORD: chat_dev_123
+      POSTGRES_DB: ${DB_NAME:-task_chat}
+      POSTGRES_USER: ${DB_USER:-chat_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-chat_dev_123}
     ports:
-      - "127.0.0.1:5433:5432"
+      # База доступна только с localhost хоста (для отладки/бэкапов)
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - chat_postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U chat_app -d task_chat"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 10
 
   app:
     build: .
+    restart: unless-stopped
     environment:
-      DB_URL: jdbc:postgresql://db:5432/task_chat
-      DB_USER: chat_app
-      DB_PASSWORD: chat_dev_123
+      # Внутри compose приложение ходит к сервису db, а не к localhost
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-task_chat}
+      DB_USER: ${DB_USER:-chat_app}
+      DB_PASSWORD: ${DB_PASSWORD:-chat_dev_123}
+      FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-native}
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-8h}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      ALLOWED_ORIGIN_PATTERNS: ${ALLOWED_ORIGIN_PATTERNS:-*}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75}
     ports:
-      - "8080:8080"
+      - "${APP_PORT:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
 
 volumes:
   chat_postgres_data:
