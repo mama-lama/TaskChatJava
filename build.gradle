@@ -49,19 +49,21 @@ test {
 }
 
 def skipFrontend = providers.gradleProperty('skipFrontend')
-        .map { it.toString().toBoolean() }
+        .map { value -> value.toString().isEmpty() || value.toString().toBoolean() }
         .orElse(false)
 def frontendDir = layout.projectDirectory.dir('frontend')
-def frontendAvailable = {
+def frontendEnabled = {
     !skipFrontend.get() && frontendDir.file('package.json').asFile.exists()
 }
+def frontendEnabledAtConfiguration = frontendEnabled()
+def frontendOutputDir = layout.buildDirectory.dir('frontend-static')
 def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
 
 tasks.register('buildFrontend', Exec) {
     group = 'build'
     description = 'Builds the Vite frontend in frontend/ (npm ci && npm run build)'
     workingDir = frontendDir.asFile
-    onlyIf { frontendAvailable() }
+    onlyIf { frontendEnabledAtConfiguration }
     if (isWindows) {
         commandLine 'cmd', '/c', 'npm ci && npm run build'
     } else {
@@ -71,24 +73,22 @@ tasks.register('buildFrontend', Exec) {
 
 tasks.register('copyFrontend', Copy) {
     group = 'build'
-    description = 'Copies frontend/dist into Spring Boot static resources'
+    description = 'Collects the built Vite frontend into a dedicated directory for processResources'
     dependsOn buildFrontend
-    onlyIf { frontendAvailable() && frontendDir.dir('dist').asFile.exists() }
+    onlyIf { frontendEnabledAtConfiguration }
     from frontendDir.dir('dist')
-    into layout.buildDirectory.dir('resources/main/static')
+    into frontendOutputDir
 }
 
 tasks.named('processResources') {
     dependsOn buildFrontend
-    finalizedBy copyFrontend
-}
-
-tasks.named('bootJar') {
-    dependsOn copyFrontend
-}
-
-tasks.named('bootRun') {
-    dependsOn copyFrontend
+    if (frontendEnabledAtConfiguration) {
+        sourceSets.main.resources.exclude('static/index.html')
+        dependsOn copyFrontend
+        from(frontendOutputDir) {
+            into 'static'
+        }
+    }
 }
 
 tasks.withType(JavaExec).configureEach {

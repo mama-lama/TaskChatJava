@@ -1,0 +1,176 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #edf0f8;
+  --bg-page: radial-gradient(1200px 700px at 8% -10%, #e3e8ff 0%, transparent 55%),
+    radial-gradient(900px 600px at 100% 0%, #f3e8ff 0%, transparent 50%), #edf0f8;
+  --surface: #ffffff;
+  --surface-2: #f5f6fb;
+  --surface-3: #eceef7;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --border: rgba(21, 26, 45, 0.08);
+  --border-strong: rgba(21, 26, 45, 0.15);
+  --text: #161b2e;
+  --text-muted: #667089;
+  --text-faint: #98a0b8;
+  --accent: #6c5ce7;
+  --accent-2: #8f7bff;
+  --accent-strong: #5847d6;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(108, 92, 231, 0.11);
+  --accent-soft-2: rgba(108, 92, 231, 0.2);
+  --accent-gradient: linear-gradient(135deg, #6c5ce7 0%, #9381ff 100%);
+  --danger: #e04852;
+  --danger-soft: rgba(224, 72, 82, 0.11);
+  --danger-soft-2: rgba(224, 72, 82, 0.2);
+  --success: #1e9e6a;
+  --success-soft: rgba(30, 158, 106, 0.12);
+  --warning: #d88410;
+  --warning-soft: rgba(216, 132, 16, 0.14);
+  --gold: #b77a10;
+  --gold-soft: rgba(232, 162, 36, 0.16);
+  --online: #2fbf71;
+  --offline: #b7bdd0;
+  --bubble-other: #ffffff;
+  --bubble-other-text: var(--text);
+  --bubble-own: linear-gradient(135deg, #6c5ce7 0%, #8b7af8 100%);
+  --bubble-own-text: #ffffff;
+  --bubble-own-muted: rgba(255, 255, 255, 0.72);
+  --chat-bg: linear-gradient(180deg, #f8f9fd 0%, #f2f4fb 100%);
+  --sidebar-bg: rgba(255, 255, 255, 0.82);
+  --sidebar-active: rgba(108, 92, 231, 0.12);
+  --sidebar-hover: rgba(21, 26, 45, 0.045);
+  --overlay: rgba(16, 20, 38, 0.42);
+  --shadow-sm: 0 1px 2px rgba(21, 26, 45, 0.06);
+  --shadow-md: 0 10px 28px -12px rgba(21, 26, 45, 0.22);
+  --shadow-lg: 0 26px 70px -22px rgba(21, 26, 45, 0.38);
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius: 15px;
+  --radius-lg: 22px;
+  --radius-bubble: 18px;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --header-height: 72px;
+  --composer-ring: rgba(108, 92, 231, 0.24);
+  --auth-hero-bg: linear-gradient(150deg, #5f4ee0 0%, #8b6df2 55%, #b497ff 100%);
+  --auth-page-bg: radial-gradient(1000px 600px at 10% 0%, #dfe5ff 0%, transparent 55%),
+    radial-gradient(900px 700px at 95% 100%, #f1e3ff 0%, transparent 55%), #eef1f9;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0d14;
+  --bg-page: radial-gradient(1100px 650px at 0% -10%, rgba(108, 92, 231, 0.22) 0%, transparent 55%),
+    radial-gradient(900px 600px at 100% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 50%), #0b0d14;
+  --surface: #141824;
+  --surface-2: #1a1f2f;
+  --surface-3: #242b40;
+  --surface-glass: rgba(20, 24, 36, 0.78);
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #eef1fa;
+  --text-muted: #9ba4bf;
+  --text-faint: #6c7694;
+  --accent: #8f7ff8;
+  --accent-2: #a996ff;
+  --accent-strong: #a99bff;
+  --accent-contrast: #0d0f17;
+  --accent-soft: rgba(143, 127, 248, 0.16);
+  --accent-soft-2: rgba(143, 127, 248, 0.28);
+  --accent-gradient: linear-gradient(135deg, #7364ea 0%, #9a87ff 100%);
+  --danger: #f0666f;
+  --danger-soft: rgba(240, 102, 111, 0.14);
+  --danger-soft-2: rgba(240, 102, 111, 0.26);
+  --success: #3ecf8e;
+  --success-soft: rgba(62, 207, 142, 0.14);
+  --warning: #f0a93b;
+  --warning-soft: rgba(240, 169, 59, 0.15);
+  --gold: #eab653;
+  --gold-soft: rgba(234, 182, 83, 0.15);
+  --online: #3ecf8e;
+  --offline: #586079;
+  --bubble-other: #1e2436;
+  --bubble-other-text: var(--text);
+  --bubble-own: linear-gradient(135deg, #6d5df0 0%, #8f7ff8 100%);
+  --bubble-own-text: #ffffff;
+  --bubble-own-muted: rgba(255, 255, 255, 0.7);
+  --chat-bg: radial-gradient(900px 500px at 50% 0%, rgba(108, 92, 231, 0.1) 0%, transparent 60%), #0e111b;
+  --sidebar-bg: rgba(16, 19, 30, 0.86);
+  --sidebar-active: rgba(143, 127, 248, 0.17);
+  --sidebar-hover: rgba(255, 255, 255, 0.045);
+  --overlay: rgba(2, 4, 10, 0.68);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 28px 80px -22px rgba(0, 0, 0, 0.75);
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius: 15px;
+  --radius-lg: 22px;
+  --radius-bubble: 18px;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --header-height: 72px;
+  --composer-ring: rgba(143, 127, 248, 0.32);
+  --auth-hero-bg: linear-gradient(150deg, #2c2270 0%, #4b3cae 55%, #6d5df0 100%);
+  --auth-page-bg: radial-gradient(1000px 600px at 10% 0%, rgba(108, 92, 231, 0.26) 0%, transparent 55%),
+    radial-gradient(900px 700px at 95% 100%, rgba(56, 189, 248, 0.14) 0%, transparent 55%), #0b0d14;
+}
+
+[data-theme='pink'] {
+  color-scheme: light;
+  --bg: #ffe9f3;
+  --bg-page: radial-gradient(1100px 650px at 0% -10%, #ffd3e7 0%, transparent 55%),
+    radial-gradient(900px 650px at 100% 0%, #ffe3f1 0%, transparent 50%),
+    radial-gradient(800px 600px at 50% 110%, #ffdceb 0%, transparent 60%), #ffeaf3;
+  --surface: #fffbfd;
+  --surface-2: #fff2f8;
+  --surface-3: #ffe2ef;
+  --surface-glass: rgba(255, 250, 252, 0.82);
+  --border: rgba(205, 78, 138, 0.14);
+  --border-strong: rgba(205, 78, 138, 0.26);
+  --text: #46223a;
+  --text-muted: #9a5f80;
+  --text-faint: #c592ad;
+  --accent: #ff5c9f;
+  --accent-2: #ff8bbd;
+  --accent-strong: #ec3f87;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(255, 92, 159, 0.13);
+  --accent-soft-2: rgba(255, 92, 159, 0.24);
+  --accent-gradient: linear-gradient(135deg, #ff5c9f 0%, #ff97c4 100%);
+  --danger: #e5486b;
+  --danger-soft: rgba(229, 72, 107, 0.12);
+  --danger-soft-2: rgba(229, 72, 107, 0.22);
+  --success: #17a67a;
+  --success-soft: rgba(23, 166, 122, 0.13);
+  --warning: #e58a1f;
+  --warning-soft: rgba(229, 138, 31, 0.15);
+  --gold: #c98a12;
+  --gold-soft: rgba(247, 178, 56, 0.22);
+  --online: #24b47e;
+  --offline: #d9b3c6;
+  --bubble-other: #ffffff;
+  --bubble-other-text: var(--text);
+  --bubble-own: linear-gradient(135deg, #ff5c9f 0%, #ff8fbd 100%);
+  --bubble-own-text: #ffffff;
+  --bubble-own-muted: rgba(255, 255, 255, 0.78);
+  --chat-bg: radial-gradient(700px 420px at 80% 0%, rgba(255, 154, 198, 0.28) 0%, transparent 60%),
+    radial-gradient(600px 400px at 0% 100%, rgba(255, 200, 224, 0.35) 0%, transparent 60%), #fff3f9;
+  --sidebar-bg: rgba(255, 250, 252, 0.88);
+  --sidebar-active: rgba(255, 92, 159, 0.14);
+  --sidebar-hover: rgba(255, 92, 159, 0.08);
+  --overlay: rgba(110, 30, 70, 0.34);
+  --shadow-sm: 0 1px 2px rgba(164, 60, 110, 0.08);
+  --shadow-md: 0 12px 30px -14px rgba(190, 70, 130, 0.35);
+  --shadow-lg: 0 28px 80px -24px rgba(190, 70, 130, 0.5);
+  --radius-xs: 10px;
+  --radius-sm: 13px;
+  --radius: 18px;
+  --radius-lg: 26px;
+  --radius-bubble: 20px;
+  --font-body: 'Nunito Variable', 'Nunito', 'Inter Variable', system-ui, sans-serif;
+  --header-height: 72px;
+  --composer-ring: rgba(255, 92, 159, 0.3);
+  --auth-hero-bg: linear-gradient(150deg, #ff5c9f 0%, #ff85b8 55%, #ffb3d4 100%);
+  --auth-page-bg: radial-gradient(1000px 600px at 10% 0%, #ffd2e6 0%, transparent 55%),
+    radial-gradient(900px 700px at 95% 100%, #ffe1ef 0%, transparent 55%), #ffeaf3;
+}

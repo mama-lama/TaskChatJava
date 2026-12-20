@@ -1,0 +1,106 @@
+@media (max-width: 1150px) {
+  .app-shell {
+    grid-template-columns: 292px minmax(0, 1fr);
+  }
+
+  .rooms-page {
+    padding: 24px 22px 34px;
+  }
+
+  .message-column {
+    max-width: 80%;
+  }
+}
+
+@media (max-width: 960px) {
+  .chat-index-cards {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+
+  .index-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .index-card-icon {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .chat-header-action-label {
+    display: none;
+  }
+
+  .profile-fact-label {
+    width: 110px;
+  }
+}
+
+@media (max-width: 800px) {
+  .app-shell {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+
+  .sidebar-top {
+    padding: 12px 10px 8px 12px;
+  }
+
+  .brand-name {
+    font-size: 17px;
+  }
+
+  .messages-scroll {
+    padding: 12px 12px 6px;
+  }
+
+  .composer {
+    padding: 10px 12px 12px;
+  }
+
+  .message-column {
+    max-width: 88%;
+  }
+
+  .chat-header {
+    padding: 0 12px;
+  }
+
+  .message-avatar-slot {
+    width: 30px;
+  }
+
+  .message-avatar-slot .avatar-sm {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .theme-switcher {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-card {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .theme-preview {
+    width: 84px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
