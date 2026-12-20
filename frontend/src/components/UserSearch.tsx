@@ -46,7 +46,7 @@ export function UserSearch({
   return (
     <div className="user-search">
       <div className="search-field">
-        <Search size={17} className="search-field-icon" aria-hidden />
+        <Search size={18} className="search-field-icon" aria-hidden />
         <input
           type="text"
           value={query}

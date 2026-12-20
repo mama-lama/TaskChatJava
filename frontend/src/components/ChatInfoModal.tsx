@@ -653,7 +653,6 @@ export function ChatInfoModal({ chatId, open, onClose, onlineIds }: ChatInfoModa
                 ? `Участники · ${details.members.length} из ${details.maxUsers}`
                 : `Участники · ${details.members.length}`}
             </div>
-            <div className="members-tab-hint">Зелёная точка — пользователь сейчас в сети</div>
           </div>
           {canManage && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setAddMemberOpen(true)}>
@@ -771,7 +770,7 @@ export function ChatInfoModal({ chatId, open, onClose, onlineIds }: ChatInfoModa
             <ShieldCheck size={24} />
           </div>
           <strong>Забаненных нет</strong>
-          <span>Все участники могут спокойно общаться</span>
+          <span>Список пуст</span>
         </div>
       );
     }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { WifiOff } from 'lucide-react';
 import { useWs } from '../context/WsContext';
 import { useToast } from '../context/ToastContext';
+import { Spinner } from './Spinner';
 
 export function ConnectionBanner() {
   const { status } = useWs();
@@ -25,11 +26,7 @@ export function ConnectionBanner() {
 
   return (
     <div className={`connection-banner ${status === 'connecting' ? 'is-connecting' : ''}`} role="status">
-      {status === 'connecting' ? (
-        <span className="connection-pulse" aria-hidden />
-      ) : (
-        <WifiOff size={15} aria-hidden />
-      )}
+      {status === 'connecting' ? <Spinner size={14} /> : <WifiOff size={14} aria-hidden />}
       <span>
         {status === 'connecting'
           ? 'Подключаемся к серверу сообщений…'

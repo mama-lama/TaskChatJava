@@ -1,17 +1,10 @@
-import { Heart, MessageSquareText } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { MessageSquareText } from 'lucide-react';
 
 export function Logo({ compact = false }: { compact?: boolean }) {
-  const { theme } = useTheme();
   return (
     <div className={`brand ${compact ? 'brand-compact' : ''}`}>
       <span className="brand-mark" aria-hidden="true">
-        <MessageSquareText size={compact ? 18 : 21} strokeWidth={2.4} />
-        {theme === 'pink' && (
-          <span className="brand-heart">
-            <Heart size={11} fill="currentColor" strokeWidth={0} />
-          </span>
-        )}
+        <MessageSquareText size={compact ? 16 : 18} strokeWidth={2} />
       </span>
       {!compact && (
         <span className="brand-name">

@@ -9,7 +9,7 @@ import type { UiMessage } from '../lib/messages';
 interface MessageListProps {
   messages: UiMessage[];
   meId: string;
-  chatTitle: string;
+  showAuthors?: boolean;
   loadingInitial: boolean;
   loadingOlder: boolean;
   hasMore: boolean;
@@ -21,9 +21,11 @@ interface MessageListProps {
 
 function MessageBubble({
   item,
+  showAuthors,
   onRetrySend,
 }: {
   item: MessageItem;
+  showAuthors: boolean;
   onRetrySend: (localId: string) => void;
 }) {
   const { message, own, showAuthor, isGroupStart, isGroupEnd } = item;
@@ -50,7 +52,7 @@ function MessageBubble({
         </div>
       )}
       <div className="message-column">
-        {showAuthor && <div className="message-author">{userDisplayName(message.sender)}</div>}
+        {showAuthors && showAuthor && <div className="message-author">{userDisplayName(message.sender)}</div>}
         <div className="message-bubble" title={formatDateTimeTitle(message.createdAt)}>
           <span className="message-text">{message.text}</span>
           <span className="message-meta">
@@ -80,7 +82,7 @@ function MessageBubble({
 export function MessageList({
   messages,
   meId,
-  chatTitle,
+  showAuthors = true,
   loadingInitial,
   loadingOlder,
   hasMore,
@@ -94,6 +96,7 @@ export function MessageList({
   const nearBottomRef = useRef(true);
   const initialScrolledRef = useRef(false);
   const lastMessageKeyRef = useRef<string | null>(null);
+  const lastStatusRef = useRef<UiMessage['status'] | null>(null);
   const prependInfoRef = useRef<{ anchor: HTMLElement; top: number; oldestKey: string } | null>(null);
   const requestingOlderRef = useRef(false);
 
@@ -182,12 +185,14 @@ export function MessageList({
     if (!initialScrolledRef.current) {
       initialScrolledRef.current = true;
       lastMessageKeyRef.current = lastKey;
+      lastStatusRef.current = last?.status ?? null;
       if (last) {
         scrollToBottom('auto');
       }
       return;
     }
 
+    const lastStatus = last?.status ?? null;
     if (lastKey !== lastMessageKeyRef.current) {
       const isOwn = last?.sender.id === meId;
       if (last && (nearBottomRef.current || isOwn)) {
@@ -196,7 +201,15 @@ export function MessageList({
         setShowJump(true);
       }
       lastMessageKeyRef.current = lastKey;
+    } else if (
+      last &&
+      last.status === 'failed' &&
+      lastStatusRef.current !== 'failed' &&
+      nearBottomRef.current
+    ) {
+      scrollToBottom('auto');
     }
+    lastStatusRef.current = lastStatus;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, loadingInitial, initialError, meId, scrollToBottom]);
 
@@ -243,13 +256,13 @@ export function MessageList({
     return (
       <div className="messages-state">
         <div className="empty-illustration empty-illustration-error">
-          <AlertCircle size={26} />
+          <AlertCircle size={24} />
         </div>
         <h3>Не удалось загрузить сообщения</h3>
         <p>{initialError}</p>
         <button type="button" className="btn btn-primary" onClick={onRetryLoad}>
           <RefreshCw size={15} />
-          Попробовать снова
+          Повторить
         </button>
       </div>
     );
@@ -259,10 +272,10 @@ export function MessageList({
     return (
       <div className="messages-state">
         <div className="empty-illustration">
-          <MessageCircleDashed size={28} />
+          <MessageCircleDashed size={24} />
         </div>
-        <h3>Здесь пока тихо</h3>
-        <p>Напишите первое сообщение в чате «{chatTitle}» — и начнётся самое интересное.</p>
+        <h3>Сообщений пока нет</h3>
+        <p>Напишите первое сообщение в этот чат.</p>
       </div>
     );
   }
@@ -292,7 +305,7 @@ export function MessageList({
                 <span>{item.label}</span>
               </div>
             ) : (
-              <MessageBubble key={item.key} item={item} onRetrySend={onRetrySend} />
+              <MessageBubble key={item.key} item={item} showAuthors={showAuthors} onRetrySend={onRetrySend} />
             ),
           )}
         </div>

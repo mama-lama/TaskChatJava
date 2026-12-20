@@ -79,7 +79,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Профиль" subtitle="Немного информации о вас" size="md">
+    <Modal open={open} onClose={onClose} title="Профиль" subtitle="Данные аккаунта и оформление" size="md">
       <div className="profile-hero">
         <Avatar name={userDisplayName(user)} seed={user.id} size="xl" />
         <div className="profile-hero-info">

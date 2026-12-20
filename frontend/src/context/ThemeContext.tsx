@@ -4,9 +4,9 @@ import type { ThemeName } from '../types/api';
 const STORAGE_KEY = 'taskchat-theme';
 
 export const THEMES: { id: ThemeName; label: string; hint: string }[] = [
-  { id: 'light', label: 'Светлая', hint: 'Чистая и воздушная' },
-  { id: 'dark', label: 'Тёмная', hint: 'Для уютных вечеров' },
-  { id: 'pink', label: 'Пикми', hint: 'Розовая и милая' },
+  { id: 'light', label: 'Светлая', hint: 'Нейтральная' },
+  { id: 'dark', label: 'Тёмная', hint: 'Графитовая' },
+  { id: 'pink', label: 'Пикми', hint: 'Пудровый розовый' },
 ];
 
 interface ThemeContextValue {

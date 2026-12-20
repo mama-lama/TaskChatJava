@@ -37,7 +37,7 @@ function ToastCard({ item, onClose }: { item: ToastItem; onClose: (id: number) =
   const Icon = ICONS[item.kind];
   return (
     <div className={`toast toast-${item.kind}`} role="status" aria-live="polite">
-      <Icon size={19} className="toast-icon" aria-hidden />
+      <Icon size={16} className="toast-icon" aria-hidden />
       <span className="toast-message">{item.message}</span>
       <button type="button" className="toast-close" onClick={() => onClose(item.id)} aria-label="Закрыть уведомление">
         <X size={16} />

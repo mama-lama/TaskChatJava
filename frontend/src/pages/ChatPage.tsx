@@ -40,11 +40,13 @@ export function ChatPage() {
           <AlertCircle size={28} />
         </div>
         <h2>Чат не найден</h2>
-        <p>Кажется, такой чат не существует или ссылка повреждена.</p>
-        <Link to="/chats" className="btn btn-primary">
-          <ArrowLeft size={16} />
-          К списку чатов
-        </Link>
+        <p>Такого чата нет или ссылка устарела.</p>
+        <div className="chat-unavailable-actions">
+          <Link to="/chats" className="btn btn-primary">
+            <ArrowLeft size={16} />
+            К списку чатов
+          </Link>
+        </div>
       </div>
     );
   }
@@ -68,7 +70,7 @@ function ChatView({ chatId, me }: { chatId: number; me: Me }) {
     return (
       <div className="chat-page">
         <header className="chat-header chat-header-skeleton">
-          <span className="skeleton skeleton-avatar skeleton-avatar-lg" />
+          <span className="skeleton skeleton-avatar" />
           <div className="chat-header-skeleton-lines">
             <span className="skeleton skeleton-line skeleton-line-short" />
             <span className="skeleton skeleton-line skeleton-line-tiny" />
@@ -95,9 +97,9 @@ function ChatView({ chatId, me }: { chatId: number; me: Me }) {
         <h2>{notFound ? 'Чат не найден' : forbidden ? 'Нет доступа к чату' : 'Не удалось открыть чат'}</h2>
         <p>
           {notFound
-            ? 'Возможно, чат был удалён или ссылка устарела.'
+            ? 'Чат удалён или ссылка устарела.'
             : forbidden
-              ? 'Возможно, вас удалили из этого чата или чат был удалён.'
+              ? 'Вас нет в этом чате, или он был удалён.'
               : getErrorMessage(error)}
         </p>
         <div className="chat-unavailable-actions">
@@ -285,17 +287,17 @@ function ChatConversation({ chatId, me, details }: { chatId: number; me: Me; det
         </button>
 
         {type === 'ROOM' ? (
-          <Avatar name={title} seed={`room-${chatId}`} size="md" variant="room" icon={<Hash size={20} strokeWidth={2.3} />} />
+          <Avatar name={title} seed={`room-${chatId}`} size="header" variant="room" icon={<Hash size={18} strokeWidth={2} />} />
         ) : type === 'GROUP' ? (
           <Avatar
             name={title}
             seed={`group-${chatId}`}
-            size="md"
+            size="header"
             variant="group"
-            icon={<UsersRound size={20} strokeWidth={2.2} />}
+            icon={<UsersRound size={18} strokeWidth={2} />}
           />
         ) : (
-          <Avatar name={userDisplayName(details.peer)} seed={details.peer?.id} size="md" online={peerOnline} />
+          <Avatar name={userDisplayName(details.peer)} seed={details.peer?.id} size="header" />
         )}
 
         <div className="chat-header-text">
@@ -323,12 +325,12 @@ function ChatConversation({ chatId, me, details }: { chatId: number; me: Me; det
 
         <button
           type="button"
-          className="btn btn-ghost btn-sm chat-header-action"
+          className="icon-btn chat-header-action"
           onClick={handleOpenInfo}
+          aria-label={type === 'PRIVATE' ? 'Информация о чате' : 'Настройки чата и участники'}
           title={type === 'PRIVATE' ? 'Информация о чате' : 'Настройки чата и участники'}
         >
-          {type === 'PRIVATE' ? <Info size={17} /> : <Settings2 size={17} />}
-          <span className="chat-header-action-label">{type === 'PRIVATE' ? 'Информация' : 'Настройки'}</span>
+          {type === 'PRIVATE' ? <Info size={20} /> : <Settings2 size={20} />}
         </button>
       </header>
 
@@ -343,7 +345,7 @@ function ChatConversation({ chatId, me, details }: { chatId: number; me: Me; det
         key={chatId}
         messages={messages}
         meId={me.id}
-        chatTitle={title}
+        showAuthors={type !== 'PRIVATE'}
         loadingInitial={loadingInitial}
         loadingOlder={loadingOlder}
         hasMore={hasMore}

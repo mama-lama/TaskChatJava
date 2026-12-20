@@ -43,7 +43,7 @@ export function ConfirmDialog({
       <div className="confirm-content">
         {danger && (
           <div className="confirm-icon">
-            <AlertTriangle size={22} />
+            <AlertTriangle size={20} />
           </div>
         )}
         <div className="confirm-message">{message}</div>

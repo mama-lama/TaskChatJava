@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   ChevronLeft,
   ChevronRight,
-  Compass,
   Hash,
   Plus,
   RefreshCw,
@@ -28,26 +28,24 @@ const PAGE_SIZE = 12;
 
 function RoomCard({
   room,
-  index,
   joining,
   onJoin,
   onOpen,
 }: {
   room: RoomSummary;
-  index: number;
   joining: boolean;
   onJoin: (room: RoomSummary) => void;
   onOpen: (room: RoomSummary) => void;
 }) {
   return (
-    <article className={`room-card room-card-tone-${index % 4}`}>
+    <article className="room-card">
       <div className="room-card-top">
         <Avatar
           name={room.title}
           seed={`room-${room.id}`}
           size="md"
           variant="room"
-          icon={<Hash size={20} strokeWidth={2.3} />}
+          icon={<Hash size={19} strokeWidth={2} />}
         />
         {room.member && (
           <span className="badge badge-success">
@@ -57,7 +55,7 @@ function RoomCard({
         )}
       </div>
       <h3 className="room-card-title">{room.title}</h3>
-      <p className="room-card-description">{room.description?.trim() || 'Без описания — но наверняка интересно!'}</p>
+      <p className="room-card-description">{room.description?.trim() || 'Без описания'}</p>
       <div className="room-card-meta">
         <span>
           <UsersRound size={14} />
@@ -165,17 +163,18 @@ export function RoomsPage() {
 
   return (
     <div className="rooms-page">
+      <Link to="/chats" className="btn btn-ghost btn-sm rooms-back-btn">
+        <ArrowLeft size={16} />
+        К чатам
+      </Link>
+
       <header className="rooms-header">
         <div className="rooms-header-text">
-          <span className="rooms-kicker">
-            <Compass size={14} />
-            Публичные пространства
-          </span>
           <h1>Каталог комнат</h1>
-          <p>Найдите комнату по интересам или создайте свою — вступить может любой пользователь.</p>
+          <p>Публичные комнаты TaskChat — вступить может любой пользователь.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
-          <Plus size={17} />
+          <Plus size={16} />
           Создать комнату
         </button>
       </header>
@@ -187,12 +186,12 @@ export function RoomsPage() {
             type="text"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Поиск комнат по названию или описанию…"
+            placeholder="Поиск комнат…"
             aria-label="Поиск комнат"
           />
           {searchInput && (
             <button type="button" className="search-field-clear" onClick={clearSearch} aria-label="Очистить поиск">
-              <X size={15} />
+              <X size={16} />
             </button>
           )}
         </div>
@@ -206,13 +205,13 @@ export function RoomsPage() {
       {roomsQuery.isError && (
         <div className="rooms-state">
           <div className="empty-illustration empty-illustration-error">
-            <SearchX size={26} />
+            <SearchX size={24} />
           </div>
           <h3>Не удалось загрузить комнаты</h3>
           <p>{getErrorMessage(roomsQuery.error)}</p>
           <button type="button" className="btn btn-primary" onClick={() => void roomsQuery.refetch()}>
             <RefreshCw size={15} />
-            Попробовать снова
+            Повторить
           </button>
         </div>
       )}
@@ -234,14 +233,10 @@ export function RoomsPage() {
       {!showSkeleton && !roomsQuery.isError && rooms.length === 0 && (
         <div className="rooms-state">
           <div className="empty-illustration">
-            {q ? <SearchX size={26} /> : <Hash size={26} />}
+            {q ? <SearchX size={24} /> : <Hash size={24} />}
           </div>
           <h3>{q ? `По запросу «${q}» комнат не нашлось` : 'Комнат пока нет'}</h3>
-          <p>
-            {q
-              ? 'Попробуйте изменить запрос или создайте свою комнату — вдруг она станет первой.'
-              : 'Создайте первую комнату и пригласите всех в неё!'}
-          </p>
+          <p>{q ? 'Измените запрос или создайте новую комнату.' : 'Создайте первую комнату.'}</p>
           <div className="rooms-state-actions">
             {q && (
               <button type="button" className="btn btn-ghost" onClick={clearSearch}>
@@ -259,11 +254,10 @@ export function RoomsPage() {
       {!showSkeleton && !roomsQuery.isError && rooms.length > 0 && (
         <>
           <div className={`rooms-grid ${roomsQuery.isFetching ? 'is-refreshing' : ''}`}>
-            {rooms.map((room, index) => (
+            {rooms.map((room) => (
               <RoomCard
                 key={room.id}
                 room={room}
-                index={index}
                 joining={joiningId === room.id}
                 onJoin={(target) => void handleJoin(target)}
                 onOpen={(target) => navigate(`/chats/${target.id}`)}

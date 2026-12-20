@@ -1,96 +1,289 @@
-@media (max-width: 1150px) {
+/* ==========================================================================
+   Responsive layout
+   ========================================================================== */
+
+/* Tablet: 768–1199px */
+@media (max-width: 1199px) {
   .app-shell {
-    grid-template-columns: 292px minmax(0, 1fr);
+    grid-template-columns: 272px minmax(0, 1fr);
   }
 
-  .rooms-page {
-    padding: 24px 22px 34px;
-  }
-
-  .message-column {
-    max-width: 80%;
-  }
-}
-
-@media (max-width: 960px) {
-  .chat-index-cards {
-    grid-template-columns: 1fr;
-    max-width: 420px;
-  }
-
-  .index-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .index-card-icon {
-    margin-bottom: 0;
-    flex-shrink: 0;
-  }
-
-  .chat-header-action-label {
+  .sidebar-resizer {
     display: none;
   }
 
-  .profile-fact-label {
-    width: 110px;
-  }
-}
-
-@media (max-width: 800px) {
-  .app-shell {
-    grid-template-columns: 250px minmax(0, 1fr);
-  }
-
-  .sidebar-top {
-    padding: 12px 10px 8px 12px;
-  }
-
-  .brand-name {
-    font-size: 17px;
+  .chat-header {
+    padding: 0 16px;
   }
 
   .messages-scroll {
-    padding: 12px 12px 6px;
+    padding: 16px 16px 12px;
   }
 
-  .composer {
-    padding: 10px 12px 12px;
+  .rooms-page {
+    padding: 20px 20px 28px;
+  }
+}
+
+/* Mobile: below 768px — one pane at a time */
+@media (max-width: 767px) {
+  .app-shell {
+    display: block;
+    height: 100dvh;
   }
 
-  .message-column {
-    max-width: 88%;
+  .sidebar {
+    width: 100%;
+    height: 100dvh;
+    border-right: none;
   }
 
-  .chat-header {
+  .main-panel {
+    width: 100%;
+    height: 100dvh;
+  }
+
+  .app-shell.has-chat-open .sidebar,
+  .app-shell.has-rooms-open .sidebar {
+    display: none;
+  }
+
+  .app-shell:not(.has-chat-open):not(.has-rooms-open) .main-panel {
+    display: none;
+  }
+
+  /* Touch targets */
+  .btn {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+
+  .btn-sm,
+  .btn-xs,
+  .btn-lg {
+    min-height: 44px;
+  }
+
+  .icon-btn,
+  .icon-btn-sm {
+    width: 44px;
+    height: 44px;
+  }
+
+  .text-input {
+    height: 44px;
+  }
+
+  .password-field .text-input {
+    padding-right: 48px;
+  }
+
+  .input-trailing-btn {
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+
+  .search-field input {
+    height: 44px;
+    padding-right: 46px;
+  }
+
+  .search-field-clear {
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+
+  .sidebar-search {
+    padding: 6px 12px;
+  }
+
+  .sidebar-nav-link {
+    min-height: 44px;
+  }
+
+  .profile-chip {
+    min-height: 48px;
+  }
+
+  .dropdown-item {
+    min-height: 44px;
+  }
+
+  .tab-button {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .tab-button > svg {
+    display: none;
+  }
+
+  .history-more-btn {
+    min-height: 44px;
+  }
+
+  .toast-close {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: -4px -4px -4px 0;
+  }
+
+  .message-retry-btn {
+    min-height: 44px;
     padding: 0 12px;
   }
 
-  .message-avatar-slot {
-    width: 30px;
+  /* Conversation */
+  .chat-header {
+    gap: 8px;
+    padding: 0 8px;
   }
 
-  .message-avatar-slot .avatar-sm {
-    width: 30px;
-    height: 30px;
+  .chat-back-btn {
+    display: inline-flex;
+    margin-left: -4px;
+  }
+
+  .chat-header-action {
+    width: 44px;
+    height: 44px;
+  }
+
+  .messages-scroll {
+    padding: 12px 12px 8px;
+  }
+
+  .messages-inner {
+    width: 100%;
+  }
+
+  .message-column {
+    max-width: 85%;
+  }
+
+  .message-avatar-slot {
+    width: 28px;
+  }
+
+  .message-avatar-slot .avatar {
+    width: 28px;
+    height: 28px;
     font-size: 11px;
   }
 
-  .theme-switcher {
-    grid-template-columns: 1fr;
+  .composer {
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
   }
 
-  .theme-card {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
+  .composer-input {
+    min-height: 44px;
+  }
+
+  .composer-send,
+  .composer-emoji-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .emoji-picker {
+    right: 12px;
+    width: min(360px, calc(100vw - 24px));
+    height: min(356px, 52dvh);
+  }
+
+  .emoji-tab {
+    width: 44px;
+    height: 44px;
+  }
+
+  .emoji-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .emoji-cell {
+    min-height: 44px;
+    font-size: 24px;
+  }
+
+  .composer-hint {
+    display: none;
+  }
+
+  .composer-footer {
+    min-height: 0;
+    margin-top: 4px;
+  }
+
+  .jump-to-bottom {
+    min-height: 44px;
+  }
+
+  /* Modals & toasts */
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal {
+    max-height: 92dvh;
+  }
+
+  .modal-header {
+    padding: 16px 12px 8px 16px;
+  }
+
+  .modal-body {
+    padding: 8px 16px 16px;
+  }
+
+  .modal-footer {
+    padding: 0 16px 16px;
+  }
+
+  .theme-card-hint {
+    display: none;
   }
 
   .theme-preview {
-    width: 84px;
-    height: 42px;
-    flex-shrink: 0;
+    height: 32px;
+  }
+
+  .toast-viewport {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+
+  .connection-banner {
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Rooms */
+  .rooms-page {
+    padding: 16px 12px 24px;
+  }
+
+  .rooms-back-btn {
+    display: inline-flex;
+    margin-bottom: 8px;
+  }
+
+  .rooms-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .rooms-header > .btn {
+    align-self: flex-start;
+  }
+
+  .rooms-grid {
+    grid-template-columns: 1fr;
   }
 }
 

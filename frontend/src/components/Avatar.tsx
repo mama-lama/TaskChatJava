@@ -4,7 +4,7 @@ import { avatarGradient, getInitials } from '../lib/format';
 interface AvatarProps {
   name: string;
   seed?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'xs' | 'sm' | 'header' | 'md' | 'lg' | 'xl';
   online?: boolean;
   icon?: ReactNode;
   variant?: 'user' | 'group' | 'room';

@@ -9,12 +9,12 @@ export function NotFoundPage() {
   return (
     <div className="not-found-page">
       <Logo />
-      <div className="not-found-code">404</div>
-      <h1>Такой страницы не нашлось</h1>
-      <p>Возможно, ссылка устарела или в адресе опечатка.</p>
+      <div className="not-found-code">Ошибка 404</div>
+      <h1>Страница не найдена</h1>
+      <p>Ссылка устарела или в адресе опечатка.</p>
       <Link to={target} className="btn btn-primary">
         <Compass size={16} />
-        {status === 'authenticated' ? 'Вернуться в чаты' : 'На страницу входа'}
+        {status === 'authenticated' ? 'К чатам' : 'На страницу входа'}
       </Link>
     </div>
   );

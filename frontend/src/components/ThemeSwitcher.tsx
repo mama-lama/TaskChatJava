@@ -1,11 +1,11 @@
-import { Heart, Moon, Sun } from 'lucide-react';
+import { Moon, Palette, Sun } from 'lucide-react';
 import { THEMES, useTheme } from '../context/ThemeContext';
 import type { ThemeName } from '../types/api';
 
 const ICONS: Record<ThemeName, typeof Sun> = {
   light: Sun,
   dark: Moon,
-  pink: Heart,
+  pink: Palette,
 };
 
 export function ThemeSwitcher() {
@@ -32,7 +32,7 @@ export function ThemeSwitcher() {
               </span>
             </span>
             <span className="theme-card-label">
-              <Icon size={15} />
+              <Icon size={14} />
               {item.label}
             </span>
             <span className="theme-card-hint">{item.hint}</span>
@@ -55,7 +55,7 @@ export function ThemeCycleButton({ className = '' }: { className?: string }) {
       title={`Тема: ${current?.label ?? ''}. Нажмите, чтобы сменить`}
       aria-label={`Сменить тему (сейчас: ${current?.label ?? ''})`}
     >
-      <Icon size={19} />
+      <Icon size={20} />
     </button>
   );
 }

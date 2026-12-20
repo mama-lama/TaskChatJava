@@ -1,16 +1,17 @@
 import type { ChatSummary, MessagePreview, User } from '../types/api';
 
-const AVATAR_GRADIENTS = [
-  'linear-gradient(135deg, #6c5ce7, #a78bfa)',
-  'linear-gradient(135deg, #ff6b8b, #ff9eb5)',
-  'linear-gradient(135deg, #00b894, #6ee7c8)',
-  'linear-gradient(135deg, #f59e0b, #fcd34d)',
-  'linear-gradient(135deg, #3b82f6, #7dd3fc)',
-  'linear-gradient(135deg, #ec4899, #f9a8d4)',
-  'linear-gradient(135deg, #14b8a6, #5eead4)',
-  'linear-gradient(135deg, #8b5cf6, #d8b4fe)',
-  'linear-gradient(135deg, #ef4444, #fca5a5)',
-  'linear-gradient(135deg, #6366f1, #93c5fd)',
+// Solid-looking avatar tones; text on each tone keeps WCAG AA contrast.
+const AVATAR_COLORS = [
+  '#3f6e8c',
+  '#7a5a8f',
+  '#a3563f',
+  '#3f7a63',
+  '#8a6a2f',
+  '#8f4a62',
+  '#4f6592',
+  '#6b5b45',
+  '#5c4f86',
+  '#2f7373',
 ];
 
 function hashString(value: string): number {
@@ -22,7 +23,8 @@ function hashString(value: string): number {
 }
 
 export function avatarGradient(seed: string): string {
-  return AVATAR_GRADIENTS[hashString(seed || 'user') % AVATAR_GRADIENTS.length];
+  const color = AVATAR_COLORS[hashString(seed || 'user') % AVATAR_COLORS.length];
+  return `linear-gradient(135deg, ${color} 0%, ${color} 100%)`;
 }
 
 export function getInitials(name: string | null | undefined): string {

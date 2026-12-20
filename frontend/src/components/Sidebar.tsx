@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -40,9 +40,9 @@ function ChatItem({ chat, meId }: { chat: ChatSummary; meId: string }) {
 
   let avatar;
   if (chat.type === 'ROOM') {
-    avatar = <Avatar name={title} seed={`room-${chat.id}`} size="md" variant="room" icon={<Hash size={19} strokeWidth={2.3} />} />;
+    avatar = <Avatar name={title} seed={`room-${chat.id}`} size="md" variant="room" icon={<Hash size={19} strokeWidth={2} />} />;
   } else if (chat.type === 'GROUP') {
-    avatar = <Avatar name={title} seed={`group-${chat.id}`} size="md" variant="group" icon={<UsersRound size={19} strokeWidth={2.2} />} />;
+    avatar = <Avatar name={title} seed={`group-${chat.id}`} size="md" variant="group" icon={<UsersRound size={19} strokeWidth={2} />} />;
   } else {
     avatar = <Avatar name={userDisplayName(chat.peer)} seed={chat.peer?.id ?? `chat-${chat.id}`} size="md" />;
   }
@@ -178,10 +178,9 @@ export function Sidebar() {
                   className="dropdown-item"
                   onClick={() => openFromMenu(() => setPrivateOpen(true))}
                 >
-                  <UserRoundPlus size={17} />
+                  <UserRoundPlus size={18} />
                   <span>
                     <strong>Личный чат</strong>
-                    <small>Переписка один на один</small>
                   </span>
                 </button>
                 <button
@@ -190,10 +189,9 @@ export function Sidebar() {
                   className="dropdown-item"
                   onClick={() => openFromMenu(() => setGroupOpen(true))}
                 >
-                  <UsersRound size={17} />
+                  <UsersRound size={18} />
                   <span>
                     <strong>Новая группа</strong>
-                    <small>Закрытый чат для своих</small>
                   </span>
                 </button>
                 <button
@@ -202,10 +200,9 @@ export function Sidebar() {
                   className="dropdown-item"
                   onClick={() => openFromMenu(() => setRoomOpen(true))}
                 >
-                  <DoorOpen size={17} />
+                  <DoorOpen size={18} />
                   <span>
                     <strong>Новая комната</strong>
-                    <small>Публичное пространство</small>
                   </span>
                 </button>
                 <div className="dropdown-divider" />
@@ -215,10 +212,9 @@ export function Sidebar() {
                   className="dropdown-item"
                   onClick={() => openFromMenu(() => navigate('/rooms'))}
                 >
-                  <Compass size={17} />
+                  <Compass size={18} />
                   <span>
                     <strong>Каталог комнат</strong>
-                    <small>Найти комнату по душе</small>
                   </span>
                 </button>
               </div>
@@ -229,7 +225,7 @@ export function Sidebar() {
 
       <div className="sidebar-search">
         <div className="search-field">
-          <Search size={16} className="search-field-icon" aria-hidden />
+          <Search size={18} className="search-field-icon" aria-hidden />
           <input
             type="text"
             value={filter}
@@ -239,7 +235,7 @@ export function Sidebar() {
           />
           {filter && (
             <button type="button" className="search-field-clear" onClick={() => setFilter('')} aria-label="Очистить поиск">
-              <X size={14} />
+              <X size={16} />
             </button>
           )}
         </div>
@@ -249,10 +245,7 @@ export function Sidebar() {
         <span className="sidebar-nav-icon">
           <Compass size={18} />
         </span>
-        <span className="sidebar-nav-text">
-          <span>Каталог комнат</span>
-          <small>Публичные комнаты TaskChat</small>
-        </span>
+        <span className="sidebar-nav-text">Каталог комнат</span>
         <ChevronRight size={16} className="sidebar-nav-arrow" />
       </NavLink>
 
@@ -284,10 +277,10 @@ export function Sidebar() {
         {!chatsQuery.isPending && !chatsQuery.isError && totalChats === 0 && (
           <div className="sidebar-empty">
             <div className="empty-illustration">
-              <MessagesSquare size={26} />
+              <MessagesSquare size={24} />
             </div>
             <h3>Пока ни одного чата</h3>
-            <p>Начните личную переписку, создайте группу или загляните в каталог комнат.</p>
+            <p>Начните личную переписку или создайте группу.</p>
             <div className="sidebar-empty-actions">
               <button type="button" className="btn btn-primary btn-sm" onClick={() => setPrivateOpen(true)}>
                 <UserRoundPlus size={15} />
@@ -303,7 +296,7 @@ export function Sidebar() {
 
         {!chatsQuery.isPending && !chatsQuery.isError && totalChats > 0 && totalFiltered === 0 && (
           <div className="sidebar-message">
-            <p>По запросу «{filter.trim()}» ничего не нашлось</p>
+            <p>Ничего не найдено по запросу «{filter.trim()}»</p>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFilter('')}>
               Сбросить поиск
             </button>
@@ -313,10 +306,7 @@ export function Sidebar() {
         {rooms.length > 0 && (
           <section className="chat-section" aria-label="Мои комнаты">
             <div className="chat-section-title">
-              <span>
-                <Hash size={13} />
-                Мои комнаты
-              </span>
+              <span>Мои комнаты</span>
               <span className="chat-section-count">{rooms.length}</span>
             </div>
             <div className="chat-list">
@@ -330,10 +320,7 @@ export function Sidebar() {
         {others.length > 0 && (
           <section className="chat-section" aria-label="Личные чаты и группы">
             <div className="chat-section-title">
-              <span>
-                <MessagesSquare size={13} />
-                Чаты и группы
-              </span>
+              <span>Чаты и группы</span>
               <span className="chat-section-count">{others.length}</span>
             </div>
             <div className="chat-list">

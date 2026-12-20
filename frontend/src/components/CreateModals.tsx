@@ -77,7 +77,7 @@ export function NewPrivateModal({ open, onClose }: ModalBaseProps) {
       open={open}
       onClose={onClose}
       title="Новый личный чат"
-      subtitle="Найдите собеседника — если чат уже был, мы его откроем"
+      subtitle="Поиск пользователя по имени или @username"
       size="md"
     >
       <UserSearch
@@ -147,7 +147,7 @@ export function NewGroupModal({ open, onClose }: ModalBaseProps) {
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Новая группа" subtitle="Соберите близких по интересам" size="md">
+    <Modal open={open} onClose={onClose} title="Новая группа" subtitle="Название и лимит участников" size="md">
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         <div className="form-field">
           <label className="field-label" htmlFor="group-title">
@@ -289,7 +289,7 @@ export function NewRoomModal({ open, onClose }: ModalBaseProps) {
       open={open}
       onClose={onClose}
       title="Новая комната"
-      subtitle="Публичное пространство, куда может вступить любой"
+      subtitle="Публичная комната, доступная всем"
       size="md"
     >
       <form className="form-stack" onSubmit={handleSubmit} noValidate>

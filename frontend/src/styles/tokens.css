@@ -1,176 +1,230 @@
+/* ==========================================================================
+   TaskChat design tokens
+   Geometry and typography are shared by every theme. Themes only swap colors.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Spacing scale: 2 / 4 / 8 / 12 / 16 / 24 / 32 */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* Radii */
+  --radius-panel: 0px;
+  --radius-input: 6px;
+  --radius-button: 6px;
+  --radius-menu: 8px;
+  --radius-message: 10px;
+  --radius-modal: 12px;
+  --radius-round: 50%;
+
+  /* Layout */
+  --sidebar-default-width: 320px;
+  --sidebar-width: var(--sidebar-default-width);
+  --sidebar-min-width: 260px;
+  --sidebar-max-width: 400px;
+  --header-height: 56px;
+  --search-block-height: 56px;
+  --chat-row-height: 64px;
+  --composer-min-height: 56px;
+  --content-max-width: 920px;
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-base: 150ms;
+  --motion-modal: 180ms;
+}
+
+/* ---------- Light theme ---------- */
+
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #edf0f8;
-  --bg-page: radial-gradient(1200px 700px at 8% -10%, #e3e8ff 0%, transparent 55%),
-    radial-gradient(900px 600px at 100% 0%, #f3e8ff 0%, transparent 50%), #edf0f8;
-  --surface: #ffffff;
-  --surface-2: #f5f6fb;
-  --surface-3: #eceef7;
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --border: rgba(21, 26, 45, 0.08);
-  --border-strong: rgba(21, 26, 45, 0.15);
-  --text: #161b2e;
-  --text-muted: #667089;
-  --text-faint: #98a0b8;
-  --accent: #6c5ce7;
-  --accent-2: #8f7bff;
-  --accent-strong: #5847d6;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(108, 92, 231, 0.11);
-  --accent-soft-2: rgba(108, 92, 231, 0.2);
-  --accent-gradient: linear-gradient(135deg, #6c5ce7 0%, #9381ff 100%);
-  --danger: #e04852;
-  --danger-soft: rgba(224, 72, 82, 0.11);
-  --danger-soft-2: rgba(224, 72, 82, 0.2);
-  --success: #1e9e6a;
-  --success-soft: rgba(30, 158, 106, 0.12);
-  --warning: #d88410;
-  --warning-soft: rgba(216, 132, 16, 0.14);
-  --gold: #b77a10;
-  --gold-soft: rgba(232, 162, 36, 0.16);
-  --online: #2fbf71;
-  --offline: #b7bdd0;
-  --bubble-other: #ffffff;
-  --bubble-other-text: var(--text);
-  --bubble-own: linear-gradient(135deg, #6c5ce7 0%, #8b7af8 100%);
-  --bubble-own-text: #ffffff;
-  --bubble-own-muted: rgba(255, 255, 255, 0.72);
-  --chat-bg: linear-gradient(180deg, #f8f9fd 0%, #f2f4fb 100%);
-  --sidebar-bg: rgba(255, 255, 255, 0.82);
-  --sidebar-active: rgba(108, 92, 231, 0.12);
-  --sidebar-hover: rgba(21, 26, 45, 0.045);
-  --overlay: rgba(16, 20, 38, 0.42);
-  --shadow-sm: 0 1px 2px rgba(21, 26, 45, 0.06);
-  --shadow-md: 0 10px 28px -12px rgba(21, 26, 45, 0.22);
-  --shadow-lg: 0 26px 70px -22px rgba(21, 26, 45, 0.38);
-  --radius-xs: 8px;
-  --radius-sm: 11px;
-  --radius: 15px;
-  --radius-lg: 22px;
-  --radius-bubble: 18px;
-  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --header-height: 72px;
-  --composer-ring: rgba(108, 92, 231, 0.24);
-  --auth-hero-bg: linear-gradient(150deg, #5f4ee0 0%, #8b6df2 55%, #b497ff 100%);
-  --auth-page-bg: radial-gradient(1000px 600px at 10% 0%, #dfe5ff 0%, transparent 55%),
-    radial-gradient(900px 700px at 95% 100%, #f1e3ff 0%, transparent 55%), #eef1f9;
+
+  --app-background: #f4f6f8;
+  --sidebar-background: #ffffff;
+  --surface-background: #ffffff;
+  --chat-background: #ebeff3;
+  --input-background: #f1f3f5;
+
+  --text-primary: #20262e;
+  --text-secondary: #586573;
+  --text-muted: #5b6774;
+
+  --border-color: #e2e6ea;
+  --border-strong: #c6d0d9;
+
+  --accent-color: #2878bf;
+  --accent-hover: #2169aa;
+  --accent-text: #ffffff;
+  --link-color: #2169aa;
+  --accent-soft: #e3eef8;
+
+  --hover-background: #f3f5f7;
+  --active-background: #e2edf8;
+
+  --message-incoming: #ffffff;
+  --message-outgoing: #d9eaf8;
+  --message-text: #20262e;
+  --message-meta: #5b6774;
+  --message-outgoing-meta: #4a5d6e;
+
+  --success-color: #27804f;
+  --success-text: #216b42;
+  --success-soft: #e7f3ec;
+
+  --danger-color: #c43f3f;
+  --danger-hover: #ad3535;
+  --danger-text: #b33636;
+  --danger-soft: #fbeaea;
+  --danger-button-text: #ffffff;
+
+  --warning-color: #90610c;
+  --warning-text: #90610c;
+  --warning-soft: #f8efd9;
+
+  --online-color: #27804f;
+  --offline-color: #8a96a3;
+
+  --overlay-color: rgba(24, 30, 38, 0.45);
+  --focus-ring: #2169aa;
+  --skeleton-background: #e4e8ec;
+  --scrollbar-thumb: #c2cbd3;
+
+  --shadow-menu: 0 4px 12px rgba(32, 38, 46, 0.12);
+  --shadow-modal: 0 12px 32px rgba(32, 38, 46, 0.2);
+
+  --avatar-group-bg: #3f6e8c;
+  --avatar-room-bg: #8a6a2f;
 }
+
+/* ---------- Dark theme ---------- */
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b0d14;
-  --bg-page: radial-gradient(1100px 650px at 0% -10%, rgba(108, 92, 231, 0.22) 0%, transparent 55%),
-    radial-gradient(900px 600px at 100% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 50%), #0b0d14;
-  --surface: #141824;
-  --surface-2: #1a1f2f;
-  --surface-3: #242b40;
-  --surface-glass: rgba(20, 24, 36, 0.78);
-  --border: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #eef1fa;
-  --text-muted: #9ba4bf;
-  --text-faint: #6c7694;
-  --accent: #8f7ff8;
-  --accent-2: #a996ff;
-  --accent-strong: #a99bff;
-  --accent-contrast: #0d0f17;
-  --accent-soft: rgba(143, 127, 248, 0.16);
-  --accent-soft-2: rgba(143, 127, 248, 0.28);
-  --accent-gradient: linear-gradient(135deg, #7364ea 0%, #9a87ff 100%);
-  --danger: #f0666f;
-  --danger-soft: rgba(240, 102, 111, 0.14);
-  --danger-soft-2: rgba(240, 102, 111, 0.26);
-  --success: #3ecf8e;
-  --success-soft: rgba(62, 207, 142, 0.14);
-  --warning: #f0a93b;
-  --warning-soft: rgba(240, 169, 59, 0.15);
-  --gold: #eab653;
-  --gold-soft: rgba(234, 182, 83, 0.15);
-  --online: #3ecf8e;
-  --offline: #586079;
-  --bubble-other: #1e2436;
-  --bubble-other-text: var(--text);
-  --bubble-own: linear-gradient(135deg, #6d5df0 0%, #8f7ff8 100%);
-  --bubble-own-text: #ffffff;
-  --bubble-own-muted: rgba(255, 255, 255, 0.7);
-  --chat-bg: radial-gradient(900px 500px at 50% 0%, rgba(108, 92, 231, 0.1) 0%, transparent 60%), #0e111b;
-  --sidebar-bg: rgba(16, 19, 30, 0.86);
-  --sidebar-active: rgba(143, 127, 248, 0.17);
-  --sidebar-hover: rgba(255, 255, 255, 0.045);
-  --overlay: rgba(2, 4, 10, 0.68);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 28px 80px -22px rgba(0, 0, 0, 0.75);
-  --radius-xs: 8px;
-  --radius-sm: 11px;
-  --radius: 15px;
-  --radius-lg: 22px;
-  --radius-bubble: 18px;
-  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --header-height: 72px;
-  --composer-ring: rgba(143, 127, 248, 0.32);
-  --auth-hero-bg: linear-gradient(150deg, #2c2270 0%, #4b3cae 55%, #6d5df0 100%);
-  --auth-page-bg: radial-gradient(1000px 600px at 10% 0%, rgba(108, 92, 231, 0.26) 0%, transparent 55%),
-    radial-gradient(900px 700px at 95% 100%, rgba(56, 189, 248, 0.14) 0%, transparent 55%), #0b0d14;
+
+  --app-background: #17191d;
+  --sidebar-background: #202329;
+  --surface-background: #24272d;
+  --chat-background: #17191d;
+  --input-background: #2c3037;
+
+  --text-primary: #e8ecf1;
+  --text-secondary: #a6afba;
+  --text-muted: #929daa;
+
+  --border-color: #343942;
+  --border-strong: #4a535f;
+
+  --accent-color: #6ba9e6;
+  --accent-hover: #83b9ee;
+  --accent-text: #17191d;
+  --link-color: #83b9ee;
+  --accent-soft: #26384a;
+
+  --hover-background: #292d34;
+  --active-background: #2c4055;
+
+  --message-incoming: #272c33;
+  --message-outgoing: #304b63;
+  --message-text: #e8ecf1;
+  --message-meta: #929daa;
+  --message-outgoing-meta: #c9d5e1;
+
+  --success-color: #65b98b;
+  --success-text: #65b98b;
+  --success-soft: #24382f;
+
+  --danger-color: #f08080;
+  --danger-hover: #f59696;
+  --danger-text: #f08080;
+  --danger-soft: #3a2a2c;
+  --danger-button-text: #17191d;
+
+  --warning-color: #e5b65d;
+  --warning-text: #e5b65d;
+  --warning-soft: #3a3223;
+
+  --online-color: #65b98b;
+  --offline-color: #7c8794;
+
+  --overlay-color: rgba(0, 0, 0, 0.6);
+  --focus-ring: #83b9ee;
+  --skeleton-background: #2c3037;
+  --scrollbar-thumb: #4a535f;
+
+  --shadow-menu: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  --avatar-group-bg: #3f6680;
+  --avatar-room-bg: #7a6030;
 }
+
+/* ---------- Pink (Пикми) theme ---------- */
 
 [data-theme='pink'] {
   color-scheme: light;
-  --bg: #ffe9f3;
-  --bg-page: radial-gradient(1100px 650px at 0% -10%, #ffd3e7 0%, transparent 55%),
-    radial-gradient(900px 650px at 100% 0%, #ffe3f1 0%, transparent 50%),
-    radial-gradient(800px 600px at 50% 110%, #ffdceb 0%, transparent 60%), #ffeaf3;
-  --surface: #fffbfd;
-  --surface-2: #fff2f8;
-  --surface-3: #ffe2ef;
-  --surface-glass: rgba(255, 250, 252, 0.82);
-  --border: rgba(205, 78, 138, 0.14);
-  --border-strong: rgba(205, 78, 138, 0.26);
-  --text: #46223a;
-  --text-muted: #9a5f80;
-  --text-faint: #c592ad;
-  --accent: #ff5c9f;
-  --accent-2: #ff8bbd;
-  --accent-strong: #ec3f87;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(255, 92, 159, 0.13);
-  --accent-soft-2: rgba(255, 92, 159, 0.24);
-  --accent-gradient: linear-gradient(135deg, #ff5c9f 0%, #ff97c4 100%);
-  --danger: #e5486b;
-  --danger-soft: rgba(229, 72, 107, 0.12);
-  --danger-soft-2: rgba(229, 72, 107, 0.22);
-  --success: #17a67a;
-  --success-soft: rgba(23, 166, 122, 0.13);
-  --warning: #e58a1f;
-  --warning-soft: rgba(229, 138, 31, 0.15);
-  --gold: #c98a12;
-  --gold-soft: rgba(247, 178, 56, 0.22);
-  --online: #24b47e;
-  --offline: #d9b3c6;
-  --bubble-other: #ffffff;
-  --bubble-other-text: var(--text);
-  --bubble-own: linear-gradient(135deg, #ff5c9f 0%, #ff8fbd 100%);
-  --bubble-own-text: #ffffff;
-  --bubble-own-muted: rgba(255, 255, 255, 0.78);
-  --chat-bg: radial-gradient(700px 420px at 80% 0%, rgba(255, 154, 198, 0.28) 0%, transparent 60%),
-    radial-gradient(600px 400px at 0% 100%, rgba(255, 200, 224, 0.35) 0%, transparent 60%), #fff3f9;
-  --sidebar-bg: rgba(255, 250, 252, 0.88);
-  --sidebar-active: rgba(255, 92, 159, 0.14);
-  --sidebar-hover: rgba(255, 92, 159, 0.08);
-  --overlay: rgba(110, 30, 70, 0.34);
-  --shadow-sm: 0 1px 2px rgba(164, 60, 110, 0.08);
-  --shadow-md: 0 12px 30px -14px rgba(190, 70, 130, 0.35);
-  --shadow-lg: 0 28px 80px -24px rgba(190, 70, 130, 0.5);
-  --radius-xs: 10px;
-  --radius-sm: 13px;
-  --radius: 18px;
-  --radius-lg: 26px;
-  --radius-bubble: 20px;
-  --font-body: 'Nunito Variable', 'Nunito', 'Inter Variable', system-ui, sans-serif;
-  --header-height: 72px;
-  --composer-ring: rgba(255, 92, 159, 0.3);
-  --auth-hero-bg: linear-gradient(150deg, #ff5c9f 0%, #ff85b8 55%, #ffb3d4 100%);
-  --auth-page-bg: radial-gradient(1000px 600px at 10% 0%, #ffd2e6 0%, transparent 55%),
-    radial-gradient(900px 700px at 95% 100%, #ffe1ef 0%, transparent 55%), #ffeaf3;
+
+  --app-background: #f9f1f4;
+  --sidebar-background: #fff9fb;
+  --surface-background: #fffcfd;
+  --chat-background: #f5e7ed;
+  --input-background: #f5eaf0;
+
+  --text-primary: #382831;
+  --text-secondary: #755b6b;
+  --text-muted: #7a5f70;
+
+  --border-color: #ead9e1;
+  --border-strong: #d8bfcb;
+
+  --accent-color: #b64d7b;
+  --accent-hover: #a13c68;
+  --accent-text: #ffffff;
+  --link-color: #a13c68;
+  --accent-soft: #f4dfe8;
+
+  --hover-background: #f8eaf0;
+  --active-background: #f1dce6;
+
+  --message-incoming: #fffcfd;
+  --message-outgoing: #f0d5e2;
+  --message-text: #382831;
+  --message-meta: #7a5f70;
+  --message-outgoing-meta: #6b4e60;
+
+  --success-color: #397c5a;
+  --success-text: #316b4e;
+  --success-soft: #e6f1eb;
+
+  --danger-color: #bc4058;
+  --danger-hover: #a83349;
+  --danger-text: #a83349;
+  --danger-soft: #f9e6ea;
+  --danger-button-text: #ffffff;
+
+  --warning-color: #91621c;
+  --warning-text: #855817;
+  --warning-soft: #f5ebdc;
+
+  --online-color: #397c5a;
+  --offline-color: #a88e9a;
+
+  --overlay-color: rgba(56, 40, 49, 0.42);
+  --focus-ring: #a13c68;
+  --skeleton-background: #ebdde3;
+  --scrollbar-thumb: #d8bfcb;
+
+  --shadow-menu: 0 4px 12px rgba(56, 40, 49, 0.12);
+  --shadow-modal: 0 12px 32px rgba(56, 40, 49, 0.2);
+
+  --avatar-group-bg: #8f4a62;
+  --avatar-room-bg: #7a5a8f;
 }

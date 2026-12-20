@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, AtSign, Eye, EyeOff, LockKeyhole, Smile, UserRound } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
@@ -147,7 +147,7 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthShell title="Создайте аккаунт" subtitle="Пара шагов — и вы в TaskChat">
+    <AuthShell title="Регистрация" subtitle="Создайте аккаунт TaskChat">
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {errors.form && (
           <div className="form-alert form-alert-error" role="alert">
@@ -159,27 +159,24 @@ export function RegisterPage() {
           <label className="field-label" htmlFor="register-username">
             Имя пользователя
           </label>
-          <div className={`input-with-icon ${errors.username ? 'has-error' : ''}`}>
-            <UserRound size={17} className="input-icon" aria-hidden />
-            <input
-              id="register-username"
-              type="text"
-              className="text-input"
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value);
-                clearFieldError('username');
-              }}
-              onBlur={() => validateField('username')}
-              placeholder="например, alice_99"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              disabled={submitting}
-              aria-invalid={Boolean(errors.username)}
-              aria-describedby={errors.username ? 'register-username-error' : 'register-username-hint'}
-            />
-          </div>
+          <input
+            id="register-username"
+            type="text"
+            className="text-input"
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              clearFieldError('username');
+            }}
+            onBlur={() => validateField('username')}
+            placeholder="например, alice_99"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            disabled={submitting}
+            aria-invalid={Boolean(errors.username)}
+            aria-describedby={errors.username ? 'register-username-error' : 'register-username-hint'}
+          />
           {errors.username ? (
             <p className="field-error" id="register-username-error" role="alert">
               {errors.username}
@@ -195,25 +192,22 @@ export function RegisterPage() {
           <label className="field-label" htmlFor="register-email">
             Email
           </label>
-          <div className={`input-with-icon ${errors.email ? 'has-error' : ''}`}>
-            <AtSign size={17} className="input-icon" aria-hidden />
-            <input
-              id="register-email"
-              type="email"
-              className="text-input"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                clearFieldError('email');
-              }}
-              onBlur={() => validateField('email')}
-              placeholder="alice@example.com"
-              autoComplete="email"
-              disabled={submitting}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'register-email-error' : undefined}
-            />
-          </div>
+          <input
+            id="register-email"
+            type="email"
+            className="text-input"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              clearFieldError('email');
+            }}
+            onBlur={() => validateField('email')}
+            placeholder="alice@example.com"
+            autoComplete="email"
+            disabled={submitting}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'register-email-error' : undefined}
+          />
           {errors.email && (
             <p className="field-error" id="register-email-error" role="alert">
               {errors.email}
@@ -225,25 +219,22 @@ export function RegisterPage() {
           <label className="field-label" htmlFor="register-display-name">
             Отображаемое имя <span className="field-optional">необязательно</span>
           </label>
-          <div className={`input-with-icon ${errors.displayName ? 'has-error' : ''}`}>
-            <Smile size={17} className="input-icon" aria-hidden />
-            <input
-              id="register-display-name"
-              type="text"
-              className="text-input"
-              value={displayName}
-              onChange={(event) => {
-                setDisplayName(event.target.value);
-                clearFieldError('displayName');
-              }}
-              onBlur={() => validateField('displayName')}
-              placeholder="Как вас показывать другим"
-              autoComplete="nickname"
-              disabled={submitting}
-              aria-invalid={Boolean(errors.displayName)}
-              aria-describedby={errors.displayName ? 'register-display-name-error' : 'register-display-name-hint'}
-            />
-          </div>
+          <input
+            id="register-display-name"
+            type="text"
+            className="text-input"
+            value={displayName}
+            onChange={(event) => {
+              setDisplayName(event.target.value);
+              clearFieldError('displayName');
+            }}
+            onBlur={() => validateField('displayName')}
+            placeholder="Как вас показывать другим"
+            autoComplete="nickname"
+            disabled={submitting}
+            aria-invalid={Boolean(errors.displayName)}
+            aria-describedby={errors.displayName ? 'register-display-name-error' : 'register-display-name-hint'}
+          />
           {errors.displayName ? (
             <p className="field-error" id="register-display-name-error" role="alert">
               {errors.displayName}
@@ -259,8 +250,7 @@ export function RegisterPage() {
           <label className="field-label" htmlFor="register-password">
             Пароль
           </label>
-          <div className={`input-with-icon has-trailing ${errors.password ? 'has-error' : ''}`}>
-            <LockKeyhole size={17} className="input-icon" aria-hidden />
+          <div className="password-field">
             <input
               id="register-password"
               type={showPassword ? 'text' : 'password'}
@@ -282,9 +272,8 @@ export function RegisterPage() {
               className="input-trailing-btn"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-              tabIndex={-1}
             >
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
           {errors.password ? (
@@ -299,7 +288,7 @@ export function RegisterPage() {
         </div>
 
         <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={submitting}>
-          {submitting ? <Spinner size={18} /> : <ArrowRight size={18} />}
+          {submitting && <Spinner size={16} />}
           Зарегистрироваться
         </button>
       </form>

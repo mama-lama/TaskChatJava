@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
@@ -101,7 +101,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell title="С возвращением!" subtitle="Войдите, чтобы продолжить общение">
+    <AuthShell title="Вход в TaskChat" subtitle="Войдите, чтобы продолжить общение">
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         {errors.form && (
           <div className="form-alert form-alert-error" role="alert">
@@ -113,34 +113,31 @@ export function LoginPage() {
           <label className="field-label" htmlFor="login-username">
             Имя пользователя
           </label>
-          <div className={`input-with-icon ${errors.username ? 'has-error' : ''}`}>
-            <UserRound size={17} className="input-icon" aria-hidden />
-            <input
-              id="login-username"
-              type="text"
-              className="text-input"
-              value={username}
-              onChange={(event) => {
-                setUsername(event.target.value);
-                if (errors.username || errors.form) {
-                  setErrors((current) => ({ ...current, username: undefined, form: undefined }));
-                }
-              }}
-              onBlur={() => {
-                const error = validateLoginUsername(username);
-                if (error) {
-                  setErrors((current) => ({ ...current, username: error }));
-                }
-              }}
-              placeholder="username"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              disabled={submitting}
-              aria-invalid={Boolean(errors.username)}
-              aria-describedby={errors.username ? 'login-username-error' : undefined}
-            />
-          </div>
+          <input
+            id="login-username"
+            type="text"
+            className="text-input"
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              if (errors.username || errors.form) {
+                setErrors((current) => ({ ...current, username: undefined, form: undefined }));
+              }
+            }}
+            onBlur={() => {
+              const error = validateLoginUsername(username);
+              if (error) {
+                setErrors((current) => ({ ...current, username: error }));
+              }
+            }}
+            placeholder="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            disabled={submitting}
+            aria-invalid={Boolean(errors.username)}
+            aria-describedby={errors.username ? 'login-username-error' : undefined}
+          />
           {errors.username && (
             <p className="field-error" id="login-username-error" role="alert">
               {errors.username}
@@ -152,8 +149,7 @@ export function LoginPage() {
           <label className="field-label" htmlFor="login-password">
             Пароль
           </label>
-          <div className={`input-with-icon has-trailing ${errors.password ? 'has-error' : ''}`}>
-            <LockKeyhole size={17} className="input-icon" aria-hidden />
+          <div className="password-field">
             <input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
@@ -176,9 +172,8 @@ export function LoginPage() {
               className="input-trailing-btn"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-              tabIndex={-1}
             >
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
           {errors.password && (
@@ -189,13 +184,13 @@ export function LoginPage() {
         </div>
 
         <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={submitting}>
-          {submitting ? <Spinner size={18} /> : <ArrowRight size={18} />}
+          {submitting && <Spinner size={16} />}
           Войти
         </button>
       </form>
 
       <p className="auth-switch">
-        Ещё нет аккаунта?{' '}
+        Нет аккаунта?{' '}
         <Link to={`/register${next !== '/chats' ? `?next=${encodeURIComponent(next)}` : ''}`}>
           Зарегистрироваться
         </Link>
