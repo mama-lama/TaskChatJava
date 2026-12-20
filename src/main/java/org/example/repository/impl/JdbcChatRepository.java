@@ -7,6 +7,7 @@ import org.example.model.ChatType;
 import org.example.model.GroupChat;
 import org.example.model.PrivateChat;
 import org.example.model.RoomChat;
+import org.example.model.User;
 import org.example.repository.ChatRepository;
 import org.example.repository.view.ChatSummary;
 import org.example.repository.view.MessagePreview;
@@ -74,7 +75,8 @@ public class JdbcChatRepository implements ChatRepository {
                 rs.getLong("id"),
                 type,
                 rs.getString("title"),
-                rs.getObject("owner_id", UUID.class),
+                rs.getString("description"),
+                type == ChatType.PRIVATE ? null : rs.getObject("owner_id", UUID.class),
                 rs.getObject("created_at", OffsetDateTime.class).toInstant(),
                 rs.getInt("member_count"),
                 rs.getInt("unread_count"),
@@ -82,6 +84,46 @@ public class JdbcChatRepository implements ChatRepository {
                 type == ChatType.PRIVATE ? preview(rs, "peer_") : null
         );
     };
+
+    private static final String CHAT_SUMMARY_SELECT = """
+            SELECT c.id, c.type, c.title, c.description, c.owner_id, c.created_at,
+                   (SELECT count(*) FROM chat_members x WHERE x.chat_id = c.id) AS member_count,
+                   cm.last_read_message_id,
+                   lm.id AS last_id,
+                   lm.text AS last_text,
+                   lm.created_at AS last_at,
+                   lu.id AS last_sender_id,
+                   lu.username AS last_sender_username,
+                   lu.display_name AS last_sender_display_name,
+                   peer.id AS peer_id,
+                   peer.username AS peer_username,
+                   peer.display_name AS peer_display_name,
+                   (SELECT count(*)
+                      FROM messages m
+                     WHERE m.chat_id = c.id
+                       AND m.deleted_at IS NULL
+                       AND m.id > COALESCE(cm.last_read_message_id, 0)
+                       AND m.sender_id <> :userId) AS unread_count
+            FROM chats c
+            JOIN chat_members cm ON cm.chat_id = c.id AND cm.user_id = :userId
+            LEFT JOIN LATERAL (
+                SELECT m.id, m.text, m.created_at, m.sender_id
+                FROM messages m
+                WHERE m.chat_id = c.id AND m.deleted_at IS NULL
+                ORDER BY m.id DESC
+                LIMIT 1
+            ) lm ON true
+            LEFT JOIN users lu ON lu.id = lm.sender_id
+            LEFT JOIN LATERAL (
+                SELECT u.id, u.username, u.display_name
+                FROM chat_members cm2
+                JOIN users u ON u.id = cm2.user_id
+                WHERE cm2.chat_id = c.id AND cm2.user_id <> :userId
+                ORDER BY cm2.joined_at
+                LIMIT 1
+            ) peer ON true
+            WHERE c.type IN ('PRIVATE', 'GROUP', 'ROOM')
+            """;
 
     private static final RowMapper<RoomSummary> ROOM_SUMMARY_MAPPER = (rs, rowNum) -> new RoomSummary(
             rs.getLong("id"),
@@ -177,48 +219,35 @@ public class JdbcChatRepository implements ChatRepository {
 
     @Override
     public List<ChatSummary> listForUser(UUID userId) {
-        return jdbc.sql("""
-                        SELECT c.id, c.type, c.title, c.owner_id, c.created_at,
-                               (SELECT count(*) FROM chat_members x WHERE x.chat_id = c.id) AS member_count,
-                               cm.last_read_message_id,
-                               lm.id AS last_id,
-                               lm.text AS last_text,
-                               lm.created_at AS last_at,
-                               lu.id AS last_sender_id,
-                               lu.username AS last_sender_username,
-                               lu.display_name AS last_sender_display_name,
-                               peer.id AS peer_id,
-                               peer.username AS peer_username,
-                               peer.display_name AS peer_display_name,
-                               (SELECT count(*)
-                                  FROM messages m
-                                 WHERE m.chat_id = c.id
-                                   AND m.deleted_at IS NULL
-                                   AND m.id > COALESCE(cm.last_read_message_id, 0)
-                                   AND m.sender_id <> :userId) AS unread_count
-                        FROM chats c
-                        JOIN chat_members cm ON cm.chat_id = c.id AND cm.user_id = :userId
-                        LEFT JOIN LATERAL (
-                            SELECT m.id, m.text, m.created_at, m.sender_id
-                            FROM messages m
-                            WHERE m.chat_id = c.id AND m.deleted_at IS NULL
-                            ORDER BY m.id DESC
-                            LIMIT 1
-                        ) lm ON true
-                        LEFT JOIN users lu ON lu.id = lm.sender_id
-                        LEFT JOIN LATERAL (
-                            SELECT u.id, u.username, u.display_name
-                            FROM chat_members cm2
-                            JOIN users u ON u.id = cm2.user_id
-                            WHERE cm2.chat_id = c.id AND cm2.user_id <> :userId
-                            ORDER BY cm2.joined_at
-                            LIMIT 1
-                        ) peer ON true
-                        WHERE c.type IN ('PRIVATE', 'GROUP')
+        return jdbc.sql(CHAT_SUMMARY_SELECT + """
                         ORDER BY COALESCE(lm.created_at, c.created_at) DESC
                         """)
                 .param("userId", userId)
                 .query(CHAT_SUMMARY_MAPPER)
+                .list();
+    }
+
+    @Override
+    public Optional<ChatSummary> findSummaryForUser(long chatId, UUID userId) {
+        return jdbc.sql(CHAT_SUMMARY_SELECT + """
+                        AND c.id = :chatId
+                        """)
+                .param("userId", userId)
+                .param("chatId", chatId)
+                .query(CHAT_SUMMARY_MAPPER)
+                .optional();
+    }
+
+    @Override
+    public List<Long> findChatIdsForUser(UUID userId) {
+        return jdbc.sql("""
+                        SELECT chat_id
+                        FROM chat_members
+                        WHERE user_id = :userId
+                        ORDER BY chat_id
+                        """)
+                .param("userId", userId)
+                .query(Long.class)
                 .list();
     }
 
@@ -373,6 +402,20 @@ public class JdbcChatRepository implements ChatRepository {
                 .param("chatId", chatId)
                 .param("userId", userId)
                 .update();
+    }
+
+    @Override
+    public List<User> findBannedUsers(long chatId) {
+        return jdbc.sql("""
+                        SELECT u.id, u.username, u.email, u.display_name, u.created_at
+                        FROM chat_bans b
+                        JOIN users u ON u.id = b.user_id
+                        WHERE b.chat_id = :chatId
+                        ORDER BY b.banned_at, u.username
+                        """)
+                .param("chatId", chatId)
+                .query(UserRowMapper.INSTANCE)
+                .list();
     }
 
     private void insertMember(long chatId, UUID userId, ChatRole role, Instant joinedAt) {

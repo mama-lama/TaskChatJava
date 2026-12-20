@@ -12,6 +12,15 @@ public class PrivateChat extends Chat {
         super(id, ownerId, createdAt);
     }
 
+    @Override
+    public boolean isOwner(UUID userId) {
+        return false;
+    }
+
+    @Override
+    public void addMember(User user, ChatRole role, Instant joinedAt) {
+        super.addMember(user, role == ChatRole.OWNER ? ChatRole.MEMBER : role, joinedAt);
+    }
 
     public static String keyFor(UUID firstUserId, UUID secondUserId) {
         Objects.requireNonNull(firstUserId, "firstUserId");

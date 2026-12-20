@@ -1,10 +1,12 @@
 package org.example.security;
 
+import java.security.Principal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -41,6 +43,17 @@ public class ChatUserPrincipal implements UserDetails {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public static ChatUserPrincipal from(Principal user) {
+        if (user instanceof ChatUserPrincipal principal) {
+            return principal;
+        }
+        if (user instanceof Authentication authentication
+                && authentication.getPrincipal() instanceof ChatUserPrincipal principal) {
+            return principal;
+        }
+        return null;
     }
 
     @Override

@@ -3,6 +3,7 @@ package org.example.service;
 import org.example.exception.ConflictException;
 import org.example.exception.ForbiddenException;
 import org.example.exception.NotFoundException;
+import org.example.messaging.ChatEventPublisher;
 import org.example.model.Chat;
 import org.example.model.ChatMember;
 import org.example.model.ChatRole;
@@ -34,13 +35,16 @@ public class ChatService {
     private final ChatRepository chatRepository;
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
+    private final ChatEventPublisher eventPublisher;
 
     public ChatService(ChatRepository chatRepository,
                        UserRepository userRepository,
-                       MessageRepository messageRepository) {
+                       MessageRepository messageRepository,
+                       ChatEventPublisher eventPublisher) {
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -57,9 +61,11 @@ public class ChatService {
         }
 
         PrivateChat chat = new PrivateChat(0, creatorId, Instant.now());
-        chat.addMember(creator, ChatRole.OWNER);
+        chat.addMember(creator, ChatRole.MEMBER);
         chat.addMember(other, ChatRole.MEMBER);
-        return asPrivateChat(chatRepository.create(chat));
+        PrivateChat created = asPrivateChat(chatRepository.create(chat));
+        eventPublisher.chatUpdated(created.getId(), otherUserId);
+        return created;
     }
 
     @Transactional
@@ -122,12 +128,13 @@ public class ChatService {
     @Transactional
     public Chat renameChat(long chatId, UUID actorId, String title) {
         Chat chat = getChat(chatId);
-        requireOwner(chat, actorId);
         if (!(chat instanceof NamedChat namedChat)) {
             throw new IllegalArgumentException("Личный чат нельзя переименовать");
         }
+        requireOwner(chat, actorId);
         namedChat.setTitle(title);
         chatRepository.updateTitle(chatId, namedChat.getTitle());
+        eventPublisher.chatUpdatedToMembers(chatId);
         return chat;
     }
 
@@ -140,16 +147,17 @@ public class ChatService {
         }
         roomChat.setDescription(description);
         chatRepository.updateDescription(chatId, roomChat.getDescription());
+        eventPublisher.chatUpdatedToMembers(chatId);
         return roomChat;
     }
 
     @Transactional
     public Chat updateChat(long chatId, UUID actorId, String title, String description) {
         Chat chat = getChat(chatId);
-        requireOwner(chat, actorId);
         if (chat.getType() == ChatType.PRIVATE) {
             throw new IllegalArgumentException("Личный чат нельзя изменить");
         }
+        requireOwner(chat, actorId);
         if (title == null && description == null) {
             throw new IllegalArgumentException("Нечего обновлять: укажите title и/или description");
         }
@@ -167,23 +175,40 @@ public class ChatService {
             roomChat.setDescription(description);
             chatRepository.updateDescription(chatId, roomChat.getDescription());
         }
+        eventPublisher.chatUpdatedToMembers(chatId);
         return chat;
     }
 
     @Transactional
     public void deleteChat(long chatId, UUID actorId) {
         Chat chat = getChat(chatId);
-        requireOwner(chat, actorId);
+        boolean privateChat = chat.getType() == ChatType.PRIVATE;
+        if (privateChat) {
+            requireMember(chat, actorId);
+        } else {
+            requireOwner(chat, actorId);
+        }
+        List<UUID> memberIds = chat.getUsers().stream()
+                .map(User::getId)
+                .toList();
+        if (privateChat) {
+            List<UUID> recipients = memberIds.stream()
+                    .filter(id -> !id.equals(actorId))
+                    .toList();
+            eventPublisher.chatDeleted(recipients, chatId, "DELETED");
+        } else {
+            eventPublisher.chatDeleted(memberIds, chatId, "DELETED");
+        }
         chatRepository.delete(chatId);
     }
 
     @Transactional
     public Chat addUserToChat(long chatId, UUID actorId, UUID userId) {
         Chat chat = getChat(chatId);
-        requireOwner(chat, actorId);
         if (chat.getType() == ChatType.PRIVATE) {
             throw new IllegalArgumentException("В личный чат нельзя добавить третьего участника");
         }
+        requireOwner(chat, actorId);
         User user = getUser(userId);
         chat.addMember(user, ChatRole.MEMBER);
         try {
@@ -191,21 +216,24 @@ public class ChatService {
         } catch (DuplicateKeyException e) {
             throw new ConflictException("Пользователь уже состоит в чате");
         }
+        eventPublisher.chatUpdatedToMembers(chatId);
         return chat;
     }
 
     @Transactional
     public Chat removeUserFromChat(long chatId, UUID actorId, UUID userId) {
         Chat chat = getChat(chatId);
-        requireOwner(chat, actorId);
         if (chat.getType() == ChatType.PRIVATE) {
             throw new IllegalArgumentException("Из личного чата нельзя удалить участника");
         }
+        requireOwner(chat, actorId);
         if (!chat.containsUser(userId)) {
             throw new NotFoundException("Пользователь не состоит в чате");
         }
         chat.removeMember(userId);
         chatRepository.removeMember(chatId, userId);
+        eventPublisher.chatDeleted(List.of(userId), chatId, "KICKED");
+        eventPublisher.chatUpdatedToMembers(chatId);
         return chat;
     }
 
@@ -213,14 +241,16 @@ public class ChatService {
     public void leaveChat(long chatId, UUID userId) {
         Chat chat = getChat(chatId);
         requireMember(chat, userId);
-        if (chat.isOwner(userId)) {
-            throw new ForbiddenException("Владелец не может покинуть чат; чат можно только удалить");
-        }
         if (chat.getType() == ChatType.PRIVATE) {
             throw new IllegalArgumentException("Из личного чата нельзя выйти");
         }
+        if (chat.isOwner(userId)) {
+            throw new ForbiddenException("Владелец не может покинуть чат; чат можно только удалить");
+        }
         chat.removeMember(userId);
         chatRepository.removeMember(chatId, userId);
+        eventPublisher.chatDeleted(List.of(userId), chatId, "LEFT");
+        eventPublisher.chatUpdatedToMembers(chatId);
     }
 
     @Transactional
@@ -235,30 +265,60 @@ public class ChatService {
         User user = getUser(userId);
         chat.addMember(user, ChatRole.MEMBER);
         chatRepository.addMember(chatId, userId, ChatRole.MEMBER);
+        eventPublisher.chatUpdatedToMembers(chatId);
         return chat;
     }
 
     @Transactional
     public void banUser(long chatId, UUID actorId, UUID userId) {
         Chat chat = getChat(chatId);
-        requireOwner(chat, actorId);
         if (chat.getType() == ChatType.PRIVATE) {
             throw new IllegalArgumentException("Бан доступен только в группах и комнатах");
         }
+        requireOwner(chat, actorId);
         getUser(userId);
         chat.banUser(userId);
         chatRepository.ban(chatId, userId);
+        eventPublisher.chatUpdatedToMembers(chatId);
     }
 
     @Transactional
     public void unbanUser(long chatId, UUID actorId, UUID userId) {
         Chat chat = getChat(chatId);
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("Бан доступен только в группах и комнатах");
+        }
         requireOwner(chat, actorId);
         if (!chat.isBanned(userId)) {
             throw new ConflictException("Пользователь не забанен в этом чате");
         }
         chat.unbanUser(userId);
         chatRepository.unban(chatId, userId);
+        eventPublisher.chatUpdatedToMembers(chatId);
+    }
+
+    public List<User> getBannedUsers(long chatId, UUID actorId) {
+        Chat chat = getChat(chatId);
+        if (chat.getType() == ChatType.PRIVATE) {
+            throw new IllegalArgumentException("Баны только для групп и комнат");
+        }
+        requireOwner(chat, actorId);
+        return chatRepository.findBannedUsers(chatId);
+    }
+
+    public User requireTypingAllowed(long chatId, UUID userId) {
+        Chat chat = getChat(chatId);
+        requireMember(chat, userId);
+        if (chat.isBanned(userId)) {
+            throw new ForbiddenException("Пользователь забанен в этом чате");
+        }
+        return getUser(userId);
+    }
+
+    public boolean canType(long chatId, UUID userId) {
+        return chatRepository.findById(chatId)
+                .filter(chat -> chat.containsUser(userId) && !chat.isBanned(userId))
+                .isPresent();
     }
 
     @Transactional
@@ -269,7 +329,13 @@ public class ChatService {
             throw new ForbiddenException("Пользователь забанен и не может отправлять сообщения");
         }
         User sender = getUser(senderId);
-        return messageRepository.create(chatId, sender, text);
+        Message message = messageRepository.create(chatId, sender, text);
+        List<UUID> recipients = chat.getUsers().stream()
+                .map(User::getId)
+                .filter(id -> !id.equals(senderId))
+                .toList();
+        eventPublisher.messageCreated(message, recipients);
+        return message;
     }
 
     public MessagePage getMessages(long chatId, UUID userId, Long beforeId, Long afterId, int limit) {

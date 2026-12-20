@@ -1,5 +1,6 @@
 package org.example.service;
 
+import org.example.messaging.ChatEventPublisher;
 import org.example.model.User;
 import org.example.repository.UserRepository;
 
@@ -10,6 +11,7 @@ import java.util.regex.Pattern;
 import org.example.exception.ConflictException;
 import org.example.exception.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Locale;
@@ -20,9 +22,12 @@ public class UserService {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private final UserRepository userRepository;
+    private final ChatEventPublisher eventPublisher;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,
+                       ChatEventPublisher eventPublisher) {
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public User createUser(String username, String email, String displayName, String passwordHash) {
@@ -61,10 +66,12 @@ public class UserService {
         return userRepository.search(query, safeLimit);
     }
 
+    @Transactional
     public User updateDisplayName(UUID id, String displayName) {
         User user = getUser(id);
         user.setDisplayName(displayName);
         userRepository.updateDisplayName(id, user.getDisplayName());
+        eventPublisher.userUpdated(user);
         return user;
     }
 

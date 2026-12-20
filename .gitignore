@@ -45,3 +45,7 @@ bin/
 .idea/gradle.xml
 .idea/misc.xml
 .idea/.gitignore
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/

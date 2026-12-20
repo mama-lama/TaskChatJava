@@ -36,18 +36,30 @@ public record ChatDetailsResponse(
 
         Integer maxUsers = chat.getType() == ChatType.GROUP ? chat.getMaxUsers() : null;
         String title = chat.getType() == ChatType.PRIVATE ? null : chat.getTitle();
+        UUID ownerId = chat.getType() == ChatType.PRIVATE ? null : chat.getOwnerId();
 
         return new ChatDetailsResponse(
                 chat.getId(),
                 chat.getType(),
                 title,
                 chat.getDescription(),
-                chat.getOwnerId(),
+                ownerId,
                 chat.getCreatedAt(),
                 maxUsers,
-                chat.isOwner(currentUserId),
+                chat.getType() != ChatType.PRIVATE && chat.isOwner(currentUserId),
                 chat.isBanned(currentUserId),
-                chat.getMembers().stream().map(ChatMemberResponse::from).toList(),
+                chat.getMembers().stream()
+                        .map(member -> new ChatMemberResponse(
+                                member.user().getId(),
+                                member.user().getUsername(),
+                                member.user().getDisplayName(),
+                                chat.getType() == ChatType.PRIVATE
+                                        ? org.example.model.ChatRole.MEMBER
+                                        : member.role(),
+                                member.joinedAt(),
+                                chat.isBanned(member.user().getId())
+                        ))
+                        .toList(),
                 peer
         );
     }

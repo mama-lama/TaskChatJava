@@ -15,5 +15,17 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/task_chat
+      DB_USER: chat_app
+      DB_PASSWORD: chat_dev_123
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   chat_postgres_data:

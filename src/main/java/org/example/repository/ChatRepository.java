@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.example.model.Chat;
 import org.example.model.ChatMember;
 import org.example.model.ChatRole;
+import org.example.model.User;
 import org.example.repository.view.ChatSummary;
 import org.example.repository.view.RoomSummary;
 
@@ -19,6 +20,10 @@ public interface ChatRepository {
     Optional<Long> findPrivateChatId(UUID firstUserId, UUID secondUserId);
 
     List<ChatSummary> listForUser(UUID userId);
+
+    Optional<ChatSummary> findSummaryForUser(long chatId, UUID userId);
+
+    List<Long> findChatIdsForUser(UUID userId);
 
     List<RoomSummary> listRooms(UUID userId, String search, int offset, int limit);
 
@@ -43,4 +48,6 @@ public interface ChatRepository {
     void ban(long chatId, UUID userId);
 
     void unban(long chatId, UUID userId);
+
+    List<User> findBannedUsers(long chatId);
 }

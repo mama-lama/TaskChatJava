@@ -80,6 +80,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public MeResponse me(@AuthenticationPrincipal ChatUserPrincipal principal) {
-        return MeResponse.from(principal);
+        return MeResponse.from(userService.getUser(principal.getId()));
     }
 }

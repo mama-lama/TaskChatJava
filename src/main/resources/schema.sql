@@ -57,7 +57,6 @@ CREATE TABLE IF NOT EXISTS messages (
     CONSTRAINT messages_text_ck CHECK (length(btrim(text)) > 0)
 );
 
--- Main index for history pages and "last message" lookups.
 CREATE INDEX IF NOT EXISTS messages_chat_alive_idx
     ON messages (chat_id, id DESC) WHERE deleted_at IS NULL;
 
@@ -67,3 +66,8 @@ CREATE TABLE IF NOT EXISTS chat_bans (
     banned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (chat_id, user_id)
 );
+
+UPDATE chat_members
+   SET role = 'MEMBER'
+ WHERE role = 'OWNER'
+   AND chat_id IN (SELECT id FROM chats WHERE type = 'PRIVATE');

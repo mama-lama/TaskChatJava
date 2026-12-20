@@ -8,6 +8,8 @@ import org.example.dto.chat.ChatMemberResponse;
 import org.example.dto.chat.CreateGroupChatRequest;
 import org.example.dto.chat.CreatePrivateChatRequest;
 import org.example.dto.chat.UpdateChatRequest;
+import org.example.dto.user.UserResponse;
+import org.example.messaging.PresenceService;
 import org.example.model.Chat;
 import org.example.model.GroupChat;
 import org.example.model.PrivateChat;
@@ -35,9 +37,11 @@ import java.util.UUID;
 public class ChatController {
 
     private final ChatService chatService;
+    private final PresenceService presenceService;
 
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatService chatService, PresenceService presenceService) {
         this.chatService = chatService;
+        this.presenceService = presenceService;
     }
 
     @GetMapping
@@ -94,8 +98,22 @@ public class ChatController {
     @GetMapping("/{id}/members")
     public List<ChatMemberResponse> members(@AuthenticationPrincipal ChatUserPrincipal principal,
                                             @PathVariable long id) {
-        return chatService.getMembers(id, principal.getId()).stream()
-                .map(ChatMemberResponse::from)
+        Chat chat = chatService.getChatForUser(id, principal.getId());
+        return chat.getMembers().stream()
+                .map(member -> ChatMemberResponse.from(
+                        member,
+                        chat.isBanned(member.user().getId())
+                ))
+                .toList();
+    }
+
+    @GetMapping("/{id}/presence")
+    public List<UUID> presence(@AuthenticationPrincipal ChatUserPrincipal principal,
+                               @PathVariable long id) {
+        Chat chat = chatService.getChatForUser(id, principal.getId());
+        return chat.getUsers().stream()
+                .map(user -> user.getId())
+                .filter(presenceService::isOnline)
                 .toList();
     }
 
@@ -120,6 +138,14 @@ public class ChatController {
     public void leave(@AuthenticationPrincipal ChatUserPrincipal principal,
                       @PathVariable long id) {
         chatService.leaveChat(id, principal.getId());
+    }
+
+    @GetMapping("/{id}/bans")
+    public List<UserResponse> bans(@AuthenticationPrincipal ChatUserPrincipal principal,
+                                   @PathVariable long id) {
+        return chatService.getBannedUsers(id, principal.getId()).stream()
+                .map(UserResponse::from)
+                .toList();
     }
 
     @PostMapping("/{id}/bans")

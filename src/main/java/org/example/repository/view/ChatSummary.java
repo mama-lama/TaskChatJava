@@ -10,6 +10,7 @@ public record ChatSummary(
         long id,
         ChatType type,
         String title,
+        String description,
         UUID ownerId,
         Instant createdAt,
         int memberCount,
