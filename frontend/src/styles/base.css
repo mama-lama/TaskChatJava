@@ -1086,11 +1086,11 @@ a:hover {
 }
 
 .theme-card-pink {
-  --tp-sidebar: #fff9fb;
-  --tp-chat: #f5e7ed;
-  --tp-in: #fffcfd;
-  --tp-out: #f0d5e2;
-  --tp-border: #ead9e1;
+  --tp-sidebar: #fff3f9;
+  --tp-chat: #f6d5e4;
+  --tp-in: #fff6fa;
+  --tp-out: #f2b4cf;
+  --tp-border: #efc7da;
 }
 
 .theme-preview {

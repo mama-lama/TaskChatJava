@@ -172,59 +172,59 @@
 [data-theme='pink'] {
   color-scheme: light;
 
-  --app-background: #f9f1f4;
-  --sidebar-background: #fff9fb;
-  --surface-background: #fffcfd;
-  --chat-background: #f5e7ed;
-  --input-background: #f5eaf0;
+  --app-background: #fbe1ed;
+  --sidebar-background: #fff3f9;
+  --surface-background: #fff6fa;
+  --chat-background: #f6d5e4;
+  --input-background: #f8ddea;
 
-  --text-primary: #382831;
-  --text-secondary: #755b6b;
-  --text-muted: #7a5f70;
+  --text-primary: #3a1d2e;
+  --text-secondary: #6e3f58;
+  --text-muted: #7a4a63;
 
-  --border-color: #ead9e1;
-  --border-strong: #d8bfcb;
+  --border-color: #efc7da;
+  --border-strong: #dda6c2;
 
-  --accent-color: #b64d7b;
-  --accent-hover: #a13c68;
+  --accent-color: #c42b73;
+  --accent-hover: #a81e5f;
   --accent-text: #ffffff;
-  --link-color: #a13c68;
-  --accent-soft: #f4dfe8;
+  --link-color: #a81e5f;
+  --accent-soft: #f9d4e4;
 
-  --hover-background: #f8eaf0;
-  --active-background: #f1dce6;
+  --hover-background: #fbe1ee;
+  --active-background: #f5c6da;
 
-  --message-incoming: #fffcfd;
-  --message-outgoing: #f0d5e2;
-  --message-text: #382831;
-  --message-meta: #7a5f70;
-  --message-outgoing-meta: #6b4e60;
+  --message-incoming: #fff6fa;
+  --message-outgoing: #f2b4cf;
+  --message-text: #3a1d2e;
+  --message-meta: #7a4a63;
+  --message-outgoing-meta: #63354d;
 
-  --success-color: #397c5a;
-  --success-text: #316b4e;
-  --success-soft: #e6f1eb;
+  --success-color: #2f7a55;
+  --success-text: #256a47;
+  --success-soft: #ddf0e5;
 
-  --danger-color: #bc4058;
-  --danger-hover: #a83349;
-  --danger-text: #a83349;
-  --danger-soft: #f9e6ea;
+  --danger-color: #c03252;
+  --danger-hover: #a62544;
+  --danger-text: #a32446;
+  --danger-soft: #fadde4;
   --danger-button-text: #ffffff;
 
-  --warning-color: #91621c;
-  --warning-text: #855817;
-  --warning-soft: #f5ebdc;
+  --warning-color: #8c5a12;
+  --warning-text: #7a4c0e;
+  --warning-soft: #fbe7ce;
 
-  --online-color: #397c5a;
-  --offline-color: #a88e9a;
+  --online-color: #2f7a55;
+  --offline-color: #b27b96;
 
-  --overlay-color: rgba(56, 40, 49, 0.42);
-  --focus-ring: #a13c68;
-  --skeleton-background: #ebdde3;
-  --scrollbar-thumb: #d8bfcb;
+  --overlay-color: rgba(74, 20, 48, 0.45);
+  --focus-ring: #a81e5f;
+  --skeleton-background: #f0d2e0;
+  --scrollbar-thumb: #dba7c0;
 
-  --shadow-menu: 0 4px 12px rgba(56, 40, 49, 0.12);
-  --shadow-modal: 0 12px 32px rgba(56, 40, 49, 0.2);
+  --shadow-menu: 0 4px 12px rgba(120, 20, 70, 0.16);
+  --shadow-modal: 0 12px 32px rgba(120, 20, 70, 0.24);
 
-  --avatar-group-bg: #8f4a62;
-  --avatar-room-bg: #7a5a8f;
+  --avatar-group-bg: #b23a6f;
+  --avatar-room-bg: #8a3f8f;
 }

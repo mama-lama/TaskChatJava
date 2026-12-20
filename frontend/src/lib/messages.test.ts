@@ -107,13 +107,10 @@ describe('groupMessages', () => {
     const dates = items.filter((item) => item.kind === 'date');
     expect(dates).toHaveLength(2);
     const messages = items.filter((item) => item.kind === 'message');
-    // 2 and 3 are grouped together
     expect(messages[1]).toMatchObject({ showAuthor: true, isGroupStart: true, isGroupEnd: false });
     expect(messages[2]).toMatchObject({ showAuthor: false, isGroupStart: false, isGroupEnd: true });
-    // own messages: 4 starts a group, 5 is 18 minutes later -> new group, author hidden for own
     expect(messages[3]).toMatchObject({ own: true, showAuthor: false, isGroupStart: true, isGroupEnd: true });
     expect(messages[4]).toMatchObject({ own: true, showAuthor: false, isGroupStart: true });
-    // other user's message after a long pause starts a new group and shows author
     expect(messages[5]).toMatchObject({ own: false, showAuthor: true, isGroupStart: true, isGroupEnd: true });
   });
 

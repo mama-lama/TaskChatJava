@@ -60,7 +60,6 @@ describe('MessageComposer', () => {
     const textarea = screen.getByLabelText('Текст сообщения');
     const tooLong = 'а'.repeat(4001);
 
-    // paste-like change for speed
     const { fireEvent } = await import('@testing-library/react');
     fireEvent.change(textarea, { target: { value: tooLong } });
 

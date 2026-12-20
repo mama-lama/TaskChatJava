@@ -7,6 +7,5 @@ afterEach(() => {
   try {
     window.localStorage.clear();
   } catch {
-    // ignore
   }
 });
