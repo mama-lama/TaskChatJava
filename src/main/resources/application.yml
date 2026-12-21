@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: TaskChatJava
+
+  # Локальный .env (KEY=VALUE) подхватывается при ./gradlew bootRun и java -jar.
+  # В Docker переменные приходят из docker-compose.yaml / окружения хоста.
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/task_chat}
+    username: ${DB_USER:chat_app}
+    password: ${DB_PASSWORD:chat_dev_123}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 3000
+
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+app:
+  # Список origin-паттернов через запятую для WebSocket/SockJS.
+  # В продакшене укажите домен(ы) приложения, например https://chat.example.com
+  allowed-origin-patterns: ${ALLOWED_ORIGIN_PATTERNS:*}
+
+server:
+  port: ${SERVER_PORT:8080}
+  # native — доверять X-Forwarded-* от reverse proxy (nginx/Caddy/Traefik)
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:native}
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:8h}
+      cookie:
+        http-only: true
+        same-site: lax
+        # В продакшене за HTTPS включите true (SESSION_COOKIE_SECURE=true)
+        secure: ${SESSION_COOKIE_SECURE:false}

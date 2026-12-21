@@ -41,3 +41,19 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+.idea/gradle.xml
+.idea/misc.xml
+.idea/.gitignore
+
+### Local environment ###
+.env
+.env.*
+!.env.example
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+

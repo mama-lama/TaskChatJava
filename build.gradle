@@ -1,5 +1,7 @@
 plugins {
     id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.example'
@@ -9,12 +11,91 @@ repositories {
     mavenCentral()
 }
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+springBoot {
+    mainClass = 'org.example.TaskChatApplication'
+}
+
+bootJar {
+    archiveFileName = 'app.jar'
+}
+
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+}
+
+def skipFrontend = providers.gradleProperty('skipFrontend')
+        .map { value -> value.toString().isEmpty() || value.toString().toBoolean() }
+        .orElse(false)
+def frontendDir = layout.projectDirectory.dir('frontend')
+def frontendEnabled = {
+    !skipFrontend.get() && frontendDir.file('package.json').asFile.exists()
+}
+def frontendEnabledAtConfiguration = frontendEnabled()
+def frontendOutputDir = layout.buildDirectory.dir('frontend-static')
+def isWindows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+
+tasks.register('buildFrontend', Exec) {
+    group = 'build'
+    description = 'Builds the Vite frontend in frontend/ (npm ci && npm run build)'
+    workingDir = frontendDir.asFile
+    onlyIf { frontendEnabledAtConfiguration }
+    if (isWindows) {
+        commandLine 'cmd', '/c', 'npm ci && npm run build'
+    } else {
+        commandLine 'sh', '-c', 'npm ci && npm run build'
+    }
+}
+
+tasks.register('copyFrontend', Copy) {
+    group = 'build'
+    description = 'Collects the built Vite frontend into a dedicated directory for processResources'
+    dependsOn buildFrontend
+    onlyIf { frontendEnabledAtConfiguration }
+    from frontendDir.dir('dist')
+    into frontendOutputDir
+}
+
+tasks.named('processResources') {
+    dependsOn buildFrontend
+    if (frontendEnabledAtConfiguration) {
+        sourceSets.main.resources.exclude('static/index.html')
+        dependsOn copyFrontend
+        from(frontendOutputDir) {
+            into 'static'
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    jvmArgs += [
+            "-Dfile.encoding=UTF-8",
+            "-Dsun.stdout.encoding=UTF-8",
+            "-Dsun.stderr.encoding=UTF-8"
+    ]
+    standardInput = System.in
 }

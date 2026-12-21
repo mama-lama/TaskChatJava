@@ -1,0 +1,230 @@
+/* ==========================================================================
+   TaskChat design tokens
+   Geometry and typography are shared by every theme. Themes only swap colors.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Spacing scale: 2 / 4 / 8 / 12 / 16 / 24 / 32 */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* Radii */
+  --radius-panel: 0px;
+  --radius-input: 6px;
+  --radius-button: 6px;
+  --radius-menu: 8px;
+  --radius-message: 10px;
+  --radius-modal: 12px;
+  --radius-round: 50%;
+
+  /* Layout */
+  --sidebar-default-width: 320px;
+  --sidebar-width: var(--sidebar-default-width);
+  --sidebar-min-width: 260px;
+  --sidebar-max-width: 400px;
+  --header-height: 56px;
+  --search-block-height: 56px;
+  --chat-row-height: 64px;
+  --composer-min-height: 56px;
+  --content-max-width: 920px;
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-base: 150ms;
+  --motion-modal: 180ms;
+}
+
+/* ---------- Light theme ---------- */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --app-background: #f4f6f8;
+  --sidebar-background: #ffffff;
+  --surface-background: #ffffff;
+  --chat-background: #ebeff3;
+  --input-background: #f1f3f5;
+
+  --text-primary: #20262e;
+  --text-secondary: #586573;
+  --text-muted: #5b6774;
+
+  --border-color: #e2e6ea;
+  --border-strong: #c6d0d9;
+
+  --accent-color: #2878bf;
+  --accent-hover: #2169aa;
+  --accent-text: #ffffff;
+  --link-color: #2169aa;
+  --accent-soft: #e3eef8;
+
+  --hover-background: #f3f5f7;
+  --active-background: #e2edf8;
+
+  --message-incoming: #ffffff;
+  --message-outgoing: #d9eaf8;
+  --message-text: #20262e;
+  --message-meta: #5b6774;
+  --message-outgoing-meta: #4a5d6e;
+
+  --success-color: #27804f;
+  --success-text: #216b42;
+  --success-soft: #e7f3ec;
+
+  --danger-color: #c43f3f;
+  --danger-hover: #ad3535;
+  --danger-text: #b33636;
+  --danger-soft: #fbeaea;
+  --danger-button-text: #ffffff;
+
+  --warning-color: #90610c;
+  --warning-text: #90610c;
+  --warning-soft: #f8efd9;
+
+  --online-color: #27804f;
+  --offline-color: #8a96a3;
+
+  --overlay-color: rgba(24, 30, 38, 0.45);
+  --focus-ring: #2169aa;
+  --skeleton-background: #e4e8ec;
+  --scrollbar-thumb: #c2cbd3;
+
+  --shadow-menu: 0 4px 12px rgba(32, 38, 46, 0.12);
+  --shadow-modal: 0 12px 32px rgba(32, 38, 46, 0.2);
+
+  --avatar-group-bg: #3f6e8c;
+  --avatar-room-bg: #8a6a2f;
+}
+
+/* ---------- Dark theme ---------- */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --app-background: #17191d;
+  --sidebar-background: #202329;
+  --surface-background: #24272d;
+  --chat-background: #17191d;
+  --input-background: #2c3037;
+
+  --text-primary: #e8ecf1;
+  --text-secondary: #a6afba;
+  --text-muted: #929daa;
+
+  --border-color: #343942;
+  --border-strong: #4a535f;
+
+  --accent-color: #6ba9e6;
+  --accent-hover: #83b9ee;
+  --accent-text: #17191d;
+  --link-color: #83b9ee;
+  --accent-soft: #26384a;
+
+  --hover-background: #292d34;
+  --active-background: #2c4055;
+
+  --message-incoming: #272c33;
+  --message-outgoing: #304b63;
+  --message-text: #e8ecf1;
+  --message-meta: #929daa;
+  --message-outgoing-meta: #c9d5e1;
+
+  --success-color: #65b98b;
+  --success-text: #65b98b;
+  --success-soft: #24382f;
+
+  --danger-color: #f08080;
+  --danger-hover: #f59696;
+  --danger-text: #f08080;
+  --danger-soft: #3a2a2c;
+  --danger-button-text: #17191d;
+
+  --warning-color: #e5b65d;
+  --warning-text: #e5b65d;
+  --warning-soft: #3a3223;
+
+  --online-color: #65b98b;
+  --offline-color: #7c8794;
+
+  --overlay-color: rgba(0, 0, 0, 0.6);
+  --focus-ring: #83b9ee;
+  --skeleton-background: #2c3037;
+  --scrollbar-thumb: #4a535f;
+
+  --shadow-menu: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  --avatar-group-bg: #3f6680;
+  --avatar-room-bg: #7a6030;
+}
+
+/* ---------- Pink (Пикми) theme ---------- */
+
+[data-theme='pink'] {
+  color-scheme: light;
+
+  --app-background: #fbe1ed;
+  --sidebar-background: #fff3f9;
+  --surface-background: #fff6fa;
+  --chat-background: #f6d5e4;
+  --input-background: #f8ddea;
+
+  --text-primary: #3a1d2e;
+  --text-secondary: #6e3f58;
+  --text-muted: #7a4a63;
+
+  --border-color: #efc7da;
+  --border-strong: #dda6c2;
+
+  --accent-color: #c42b73;
+  --accent-hover: #a81e5f;
+  --accent-text: #ffffff;
+  --link-color: #a81e5f;
+  --accent-soft: #f9d4e4;
+
+  --hover-background: #fbe1ee;
+  --active-background: #f5c6da;
+
+  --message-incoming: #fff6fa;
+  --message-outgoing: #f2b4cf;
+  --message-text: #3a1d2e;
+  --message-meta: #7a4a63;
+  --message-outgoing-meta: #63354d;
+
+  --success-color: #2f7a55;
+  --success-text: #256a47;
+  --success-soft: #ddf0e5;
+
+  --danger-color: #c03252;
+  --danger-hover: #a62544;
+  --danger-text: #a32446;
+  --danger-soft: #fadde4;
+  --danger-button-text: #ffffff;
+
+  --warning-color: #8c5a12;
+  --warning-text: #7a4c0e;
+  --warning-soft: #fbe7ce;
+
+  --online-color: #2f7a55;
+  --offline-color: #b27b96;
+
+  --overlay-color: rgba(74, 20, 48, 0.45);
+  --focus-ring: #a81e5f;
+  --skeleton-background: #f0d2e0;
+  --scrollbar-thumb: #dba7c0;
+
+  --shadow-menu: 0 4px 12px rgba(120, 20, 70, 0.16);
+  --shadow-modal: 0 12px 32px rgba(120, 20, 70, 0.24);
+
+  --avatar-group-bg: #b23a6f;
+  --avatar-room-bg: #8a3f8f;
+}
